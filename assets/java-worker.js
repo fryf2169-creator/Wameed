@@ -1,0 +1,1 @@
+self.onmessage=e=>self.postMessage({ok:false,error:"منفذ Java التعليمي غير متاح في هذه النسخة، جرّب JavaScript أو Python."});

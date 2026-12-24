@@ -1,0 +1,113 @@
+{
+ "name": "وَمِيض | WAMEED",
+ "short_name": "وميض",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#071D42",
+ "theme_color": "#0B2E73",
+ "description": "وَمِيض — تعلّم. افهم. أتقن. لغات وبرمجة وقرآن.",
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "القرآن الكريم",
+   "short_name": "القرآن",
+   "description": "المصحف الرقمي والقرآن الآلي",
+   "url": "./index.html#/quran",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "اللغات ومسار التعلم",
+   "short_name": "اللغات",
+   "description": "دروس اللغات الست",
+   "url": "./index.html#/lang-home",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "البرمجة",
+   "short_name": "البرمجة",
+   "description": "مسارات البرمجة الست",
+   "url": "./index.html#/code-home",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "لسان والمحادثة",
+   "short_name": "لسان",
+   "description": "اتكلم واتصحح",
+   "url": "./index.html#/speaking",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "الأقسام",
+   "short_name": "الأقسام",
+   "description": "كل أقسام وميض",
+   "url": "./index.html#/sections",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "الإعدادات",
+   "short_name": "الإعدادات",
+   "description": "حسابك وصوتك وتقدمك",
+   "url": "./index.html#/settings",
+   "icons": [
+    {
+     "src": "assets/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

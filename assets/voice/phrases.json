@@ -1,0 +1,67 @@
+{
+ "welcome": {
+  "file": "assets/voice/lissan-welcome.mp3",
+  "text": "أهلًا بك في وميض، تعلّم وافهم وأتقن",
+  "source": "wameed-1.mp3"
+ },
+ "correct": {
+  "file": "assets/voice/lissan-correct.mp3",
+  "text": "أحسنت! إجابة صحيحة",
+  "source": "wameed-2.mp3"
+ },
+ "try-again": {
+  "file": "assets/voice/lissan-try-again.mp3",
+  "text": "حاول مرة أخرى، أنت قريب",
+  "source": "wameed-3.mp3"
+ },
+ "lesson-complete": {
+  "file": "assets/voice/lissan-lesson-complete.mp3",
+  "text": "برافو! أكملت الدرس",
+  "source": "wameed-4.mp3"
+ },
+ "lets-start": {
+  "file": "assets/voice/lissan-lets-start.mp3",
+  "text": "هيّا نبدأ التعلّم",
+  "source": "wameed-5.mp3"
+ },
+ "listen-choose": {
+  "file": "assets/voice/lissan-listen-choose.mp3",
+  "text": "استمع جيدًا ثم اختر الإجابة",
+  "source": "wameed-6.mp3"
+ },
+ "read-translate": {
+  "file": "assets/voice/lissan-read-translate.mp3",
+  "text": "اقرأ الجملة ثم ترجمها",
+  "source": "wameed-7.mp3"
+ },
+ "speak-now": {
+  "file": "assets/voice/lissan-speak-now.mp3",
+  "text": "تحدّث الآن وسجّل صوتك",
+  "source": "wameed-8.mp3"
+ },
+ "excellent-keep-going": {
+  "file": "assets/voice/lissan-excellent-keep-going.mp3",
+  "text": "ممتاز! واصل التقدّم",
+  "source": "wameed-9.mp3"
+ },
+ "dont-give-up": {
+  "file": "assets/voice/lissan-dont-give-up.mp3",
+  "text": "لا تستسلم، كل خطأ يعلّمك شيئًا جديدًا",
+  "source": "wameed-10.mp3"
+ },
+ "lissan-welcome": {
+  "file": "assets/voice/lissan-intro.mp3",
+  "text": "أهلًا، أنا لسان، رفيقك في تعلّم اللغات",
+  "source": "wameed-11.mp3"
+ },
+ "lissan-say-sentence": {
+  "file": "assets/voice/lissan-say-sentence.mp3",
+  "text": "قل جملة وسأصححها لك",
+  "source": "wameed-12.mp3"
+ },
+ "good-pronunciation": {
+  "file": "assets/voice/lissan-good-pronunciation.mp3",
+  "text": "أحسنت النطق",
+  "source": "wameed-13.mp3"
+ }
+}

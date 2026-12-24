@@ -1,0 +1,3 @@
+let py=null,ready=null;
+async function init(){importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");py=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});}
+self.onmessage=async e=>{const{code,stdin}=e.data;try{if(!ready)ready=init();await ready;let out="";py.setStdout({batched:s=>out+=s+"\n"});py.setStderr({batched:s=>out+=s+"\n"});const lines=String(stdin||"").split("\n");let i=0;py.setStdin({stdin:()=>i<lines.length?lines[i++]+"\n":null});await py.runPythonAsync(code);self.postMessage({ok:true,output:out||"(لا ناتج)"});}catch(err){self.postMessage({ok:false,loadError:!py,error:String(err&&err.message||err)});}};

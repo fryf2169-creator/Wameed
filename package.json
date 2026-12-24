@@ -1,0 +1,11 @@
+{
+  "name": "wameed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "وَمِيض | WAMEED — منصة تعليمية عربية: لغات أجنبية وبرمجة وقرآن. HTML/CSS/JS بدون إطار عمل وبدون اعتماديات.",
+  "scripts": {
+    "start": "npx --yes serve . -l 8080"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
