@@ -1,3 +1,7 @@
+# Mushaf pages are gzip-compressed SVG (.svgz). The app fetches them as
+# bytes, sniffs the gzip magic and decompresses itself
+# (DecompressionStream), so application/gzip is the accurate type and
+# no Content-Encoding must be set (that would double-decompress).
 /assets/quran-pages/*
   Cache-Control: public, max-age=31536000, immutable
   Content-Type: application/gzip

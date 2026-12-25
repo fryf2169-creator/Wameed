@@ -1,0 +1,4 @@
+# WAMEED is a single-page app with hash routing (#/home, #/quran, ...),
+# so no server redirects are needed: every screen lives in index.html
+# and the hash never reaches the server. This file intentionally has
+# no rules; it exists so the deploy package is explicit about that.

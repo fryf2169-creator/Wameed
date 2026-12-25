@@ -1,8 +1,20 @@
 /* WAMEED service worker — online cache for mushaf pages + images.
-   Cache-first for assets (immutable, versioned cache name);
-   network-first for the page itself so updates arrive. */
-var CACHE = 'wameed-assets-v108-s77-review';
+   S79: only true offline-pack media (quran-pages, img, icons, manifest)
+   is migrated across cache versions and served cache-first. Code/data
+   assets (python-worker.js, phrases.json, any .js/.json) are
+   network-first so a fix is never masked by a stale cached copy;
+   the cached copy is only an offline fallback. Page: network-first. */
+var CACHE = 'wameed-assets-v111-s80-s79-bugfixes';
 var SHELL = ['index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
+function isPackMedia(pathname){
+  return pathname.indexOf('/assets/quran-pages/') !== -1
+      || pathname.indexOf('/assets/img/') !== -1
+      || /\/assets\/icon-\d+\.png$/.test(pathname)
+      || /\/manifest\.webmanifest$/.test(pathname);
+}
+function isCodeAsset(pathname){
+  return /\.(js|json|webmanifest)$/.test(pathname);
+}
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(cache){
     return Promise.all(SHELL.map(function(u){ return cache.add(u).catch(function(){}); }));
@@ -12,12 +24,16 @@ self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){
     var old = keys.filter(function(k){ return k !== CACHE && k.indexOf('wameed-assets-') === 0; });
     var junk = keys.filter(function(k){ return k !== CACHE && k.indexOf('wameed-assets-') !== 0 && k.indexOf('wameed-hq-audio') !== 0; });
-    // migrate downloaded offline packs from old cache versions so updates never wipe them
+    // migrate ONLY downloaded offline-pack media so updates never wipe
+    // the mushaf/images, but stale code/data/shell never carries over
     return caches.open(CACHE).then(function(target){
       return Promise.all(old.map(function(k){
         return caches.open(k).then(function(src){
           return src.keys().then(function(reqs){
             return Promise.all(reqs.map(function(req){
+              var pathname;
+              try{ pathname = new URL(req.url).pathname; }catch(err){ return null; }
+              if(!isPackMedia(pathname)) return null;
               return target.match(req).then(function(hit){
                 if(hit) return null;
                 return src.match(req).then(function(res){ if(res) return target.put(req, res); });
@@ -33,7 +49,15 @@ self.addEventListener('fetch', function(e){
   var url = new URL(e.request.url);
   if(e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   var isAsset = url.pathname.indexOf('/assets/') !== -1;
-  if(isAsset){
+  if(isAsset && isCodeAsset(url.pathname)){
+    // network-first: fresh code/data wins, cache is offline fallback only
+    e.respondWith(caches.open(CACHE).then(function(cache){
+      return fetch(e.request).then(function(res){
+        if(res && res.ok) cache.put(e.request, res.clone());
+        return res;
+      }).catch(function(){ return cache.match(e.request); });
+    }));
+  } else if(isAsset){
     e.respondWith(caches.open(CACHE).then(function(cache){
       return cache.match(e.request).then(function(hit){
         if(hit) return hit;
