@@ -4,7 +4,7 @@
    assets (python-worker.js, phrases.json, any .js/.json) are
    network-first so a fix is never masked by a stale cached copy;
    the cached copy is only an offline fallback. Page: network-first. */
-var CACHE = 'wameed-assets-v111-s80-s79-bugfixes';
+var CACHE = 'wameed-assets-v112-s81-merge';
 var SHELL = ['index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
 function isPackMedia(pathname){
   return pathname.indexOf('/assets/quran-pages/') !== -1
