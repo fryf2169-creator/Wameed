@@ -5923,7 +5923,7 @@ SCREENS.lesson = function(){
       ? "اختيار من أربعة، توصيل، ترتيب، استماع، إكمال، ترجمة، كتابة، صورة، نطق، مراجعة، وخمسة أسئلة فهم على قصة الدرس"
       : "اختيار، توصيل مصطلحات، ترتيب كود، توقع ناتج، إكمال، شرح، كتابة كود، شكل كود، تصحيح خطأ، مراجعة، وخمسة أسئلة على سيناريو الدرس التطبيقي";
     return head + '<h1>تعلّم أولًا، ثم تدرّب</h1>'+
-      '<p class="muted" style="margin:6px 0 4px">هذا الدرس '+total+' أسئلة بالضبط: '+typeNames+'.</p>' +
+      '<p class="muted" style="margin:6px 0 4px">هذا الدرس '+total+' '+(total>=3&&total<=10?'أسئلة':'سؤالًا')+' بالضبط: '+typeNames+'.</p>' +
       teachHTML(L.kind, L.id, L.idx) +
       '<div class="lesson-foot"><button type="button" class="btn" id="lesson-begin">ابدأ الأسئلة ('+total+')</button>'+
       (L.kind==="lang" ? '<button class="btn ghost" id="lesson-grammar">قاعدة الدرس في Grammar</button>' : '')+
@@ -7249,7 +7249,8 @@ function runRealLang(lang, code, stdin, out){
         staticCheckText(lang, code);
       return;
     }
-    var body = (res.out||res.output) ? String(res.out||res.output).replace(/\n+$/, "") : "";
+    var rawOut = (res.out != null ? res.out : res.output);
+    var body = rawOut ? String(rawOut).replace(/\n+$/, "") : "";
     if(res.ok){
       out.textContent = (body || T("(لا ناتج — اطبع شيئًا لترى نتيجة)","(no output — print something to see a result)")) +
         taskCheckText(lang, body);
@@ -7907,65 +7908,4 @@ function wameedDiagnosticsText(){
     "نطق صوتي في المتصفح: " + (synthesis ? "متوفر" : "غير متوفر"),
     "آخر خطأ محلي: " + (WAMEED_LAST_ERROR || "لا يوجد خطأ مسجل في هذه الجلسة"),
     "أخطاء مسجلة في الجلسة: " + WameedCore.errors.length,
-    "الاتصال: " + (navigator.onLine ? "متصل" : "دون اتصال") + " · تثبيت PWA متاح: " + (WameedCore.canInstall() ? "نعم" : "لا في هذه البيئة"),
-    "المتصفح: " + navigator.userAgent
-  ].join("\n");
-}
-function showWameedDiagnostics(){
-  var text = wameedDiagnosticsText();
-  openModal('<h2>' + T("تشخيص محلي","Local diagnostics") + '</h2>' +
-    '<p class="muted">' + T(
-      "هذه المعلومات تبقى على جهازك ولا تُرسل لأي خادم. انسخها فقط إذا طلبها منك من يساعدك في إصلاح مشكلة.",
-      "This information stays on your device and is not sent to a server. Copy it only if someone helping you fix a problem asks for it.") + '</p>' +
-    '<textarea id="diagnostics-text" readonly rows="9" style="width:100%;margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit" dir="auto"></textarea>' +
-    '<div style="display:grid;gap:10px;margin-top:14px">' +
-    '<button class="btn block" id="diagnostics-copy">' + T("نسخ التشخيص","Copy diagnostics") + '</button>' +
-    '<button class="btn ghost block" onclick="closeModal()">' + T("إغلاق","Close") + '</button></div>');
-  $("#diagnostics-text").value = text;
-  $("#diagnostics-copy").onclick = function(){
-    var area = $("#diagnostics-text");
-    area.focus(); area.select();
-    function done(){ toast(T("نُسخ التشخيص المحلي","Local diagnostics copied")); }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){
-        try{ document.execCommand("copy"); done(); }catch(e){}
-      });
-    } else {
-      try{ document.execCommand("copy"); done(); }catch(e){}
-    }
-  };
-}
-
-
-function apkSectionHtml(){
-  var icons = [48,72,96,144,192].map(function(px){
-    return '<figure><img src="assets/icon-192.png" alt="" width="'+
-      Math.round(px/2)+'" height="'+Math.round(px/2)+'"><figcaption>'+px+'px</figcaption></figure>';
-  }).join("");
-  return '<div class="card settings-group" id="apk-section"><h2>'+
-   T("نسخة أندرويد APK وتثبيت الهاتف","Android APK & phone install")+'</h2>'+
-   '<div class="install-card"><img src="assets/img/9f120deeae5022e5.jpg" alt="" width="52" height="52">'+
-   '<div class="grow"><b>'+T("البديل الفوري: ثبّت وميض كتطبيق على هاتفك الآن (PWA)",
-     "Instant alternative: install WAMEED as an app on your phone now (PWA)")+'</b>'+
-   '<p class="small muted pwa-status" style="margin:4px 0 0">'+
-   (wameedStandalone()
-     ? T("وميض يعمل الآن كتطبيق مثبّت على جهازك.","WAMEED is already running as an installed app on your device.")
-     : T("أيقونة على الشاشة الرئيسية وفتح بملء الشاشة، دون متجر ودون ملف APK.",
-         "A home-screen icon and full-screen opening, no store and no APK file."))+'</p></div>'+
-   '<button class="btn gold pwa-install-btn" type="button">'+
-   T("ثبّت وميض على هاتفك","Install WAMEED on your phone")+'</button></div>'+
-   '<p class="small muted" style="margin-top:14px">'+T(
-     "بصراحة: ملف APK الفعلي لا يُبنى داخل نسخة الرابط؛ يحتاج Android SDK وJDK 17 وGradle في بيئة بناء خارجية. جهّزنا لك حزمة مشروع Capacitor كاملة للتنزيل: إعدادات المشروع، أيقونات أندرويد بكل المقاسات من شعار وميض الذهبي على الكحلي كما هو (مربعة ودائرية وتكيفية)، شاشة بداية، صلاحيات ميكروفون لسان، إعدادات التوقيع التجريبي والإصدار، وملف بناء تلقائي على  Actions ينتج APK دون كمبيوتر.",
-     "Honestly: the actual APK file cannot be built inside this link version; it needs the Android SDK, JDK 17 and Gradle in an external build environment. We prepared a complete downloadable Capacitor project pack: project config, Android icons in every size from the gold-on-navy WAMEED logo as-is (square, round and adaptive), a splash screen, Lissan microphone permissions, debug and release signing config, and a  Actions workflow that produces an APK with no computer.")+'</p>'+
-   '<div class="apk-icons" aria-label="'+T("أيقونات أندرويد بكل المقاسات","Android icons in every size")+'">'+icons+'</div>'+
-   '<ol class="apk-steps">'+
-   '<li>'+T("نزّل حزمة المشروع وفك ضغطها، وضع ملفات التطبيق (index.html ومجلد assets) داخل مجلد www.",
-     "Download and unzip the project pack, and put the app files (index.html and the assets folder) inside www.")+'</li>'+
-   '<li>'+T("من الهاتف دون كمبيوتر: ارفع المشروع إلى مستودع  خاص، وشغّل Build WAMEED APK من تبويب Actions، ثم نزّل app-debug.apk من Artifacts وثبّته.",
-     "From your phone with no computer: upload the project to a private  repo, run Build WAMEED APK from the Actions tab, then download app-debug.apk from Artifacts and install it.")+'</li>'+
-   '<li>'+T("أو على كمبيوتر: Node.js 20 وAndroid Studio ثم npm install وnpx cap add android وnpm run apk:debug.",
-     "Or on a computer: Node.js 20 and Android Studio, then npm install, npx cap add android and npm run apk:debug.")+'</li>'+
-   '<li>'+T("هذا APK تجريبي موقّع بمفتاح debug للتجربة والمشاركة المباشرة. النشر على Google Play يحتاج مفتاح توقيع خاصًا بك وحساب مطور وسياسة خصوصية عامة (إلزامية مع الميكروفون) وبناء AAB — الخطوات كاملة في دليل الحزمة.",
-     "That APK is debug-signed, for testing and direct sharing. Publishing on Google Play needs your own signing key, a developer account, a public privacy policy (required with the microphone) and an AAB build — full steps are in the pack guide.")+'</li></ol>'+
-   '<div class="eng-files">'+
-   '<a class="btn gold sm" href="data:application/octet-stream;base64,UEsDBBQAAAAIAMmRk10RCmdoUQAAAHAAAAAZAAAAd2FtZWVkLWFuZHJvaWQvLmdpdGlnbm9yZV2KwQmAMAwA/x3FR7KEG3QAqSRIbW1C0j7cXhFE8Hd3XBPi5RAalR1DamSSCZMqriNX+tJPYbNElTFMUPj0LsY37sXDq6AmytYze4A5LvF5LlBLAwQUAAAACADJkZNd25PcoWAIAAAlEwAAGwAAAHdhbWVlZC1hbmRyb2lkL1JFQURNRS1BUi5tZIVYS2/bRhC+61cskIulQpTtJk2hm/NA+kCbIEGbY0mbjMxaEgmSiu2ih8i2JEcNmqYo0ENPRZDIll+RHdtRemv/xPLaX9JvZpcUJctNACvkPmbn8c03s7wi4u3457gV/xJ35Zn4UTxc+Or27Vvi3ye/CXkgj+OW3BX4eSsH8bYcipuWby25kReIeEvuxG3Zk3+KhXtf5nJXrgjZw+BBvBF34w1sky8heyv+SfZyOGArbtJCXhQ35RC/XVEoYEdPYMNzkhY/FfIIIg/jLQHZJ/KQxJDUAUZ35HmhIP/AamjWx8C+WKjbgefa4sGtL2HIF/idu46HO4FlV51c3MQRkNuVr0lOoi6k9iBwH+O7hog78k3c0bonBnewMd4kLVpKvRbe2gKn7tMclnVo6gQyN8jAspCv5JB1p7++sjJ1m3yWgzPgFTikreZf4uGIZiHtiHSj09QuOK8H0bQMLzj1LSRAYwpVi8PEykJrsk2wK5+qvZtw/5bSnRXv4PRnJKCHP3IBqUd2k0an5Hts6GY0hpKbrFWTVEWQsQaqQNln00yUfSxDvIEM9Sr3sbvLeuFoGnolT3nDABIwdCjPaSLZr2NiMH5Y5xQA2YjkisJcSqBnLHn1R27FiEKTcYoFQ5zaTFQ4p+PjDezwasaqVXMc27B830w0gnPjFr2kbmFNEteoGbLiPNGBfncNUgIqrFgVx/g+9Orq9FFGfEI7X8kzLG+yhQ/8qhUuY/RBZEWN8IaFrNle8H3liZesTgtxHfcETgmc0GsES05YUmeYLkw2/HqFXp/PzM3OX81DhBnyAWoifS3aVrAyWjx//eP5PEu1VLIUg1TuBChrrl+z/DEwbsq91JyZmu27/7Z/XVtbW8ZTnhw/gN+GymcUt9fst92cUAYmwuHiPmR2KSHxMmPZlh+5j508IfKQ+EA5XsOX4DkWn1FsTDuwVq3FqlPK2D5mnQJHYuCHMU5HbagICHPFWQ8RSsfwA893gsh1QpMWUE6eyyHsmkA95D0xFxtu1TYqTDq8nGYJ5EgXcS/w7jSswGYljYobLTcWS6tesPKo6q2GJd5btPwVY71W1UpneDXN7kMWeATg3nGjzxqLyBOVoZTphPdtIH+gMFq11otsRolwU7w2N5/AYSzkTOycse
+   
