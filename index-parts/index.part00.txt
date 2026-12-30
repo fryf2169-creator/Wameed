@@ -2,6 +2,36 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* S82 perf: coalesce 30 MutationObservers + throttle injector intervals.
+   MO callbacks were firing whole-document scans per mutation batch on
+   lang-path/track-path entry; batch them to max once/30ms. Only named
+   injector/enhancer intervals 600-2000ms -> 2500ms; anonymous timers
+   (countdowns, polls, retries) keep their exact period. */
+(function(){if(window.__w82)return;window.__w82=1;
+ var NativeMO=window.MutationObserver;
+ function BatchedMO(cb){var recs=[],timer=null,self=this;this._recs=recs;
+  this._flush=function(){timer=null;var out=recs.splice(0,recs.length);if(out.length)try{cb(out,self)}catch(e){if(window.console&&console.error)console.error(e)}};
+  this._o=new NativeMO(function(r){for(var i=0;i<r.length;i++)recs.push(r[i]);
+   if(timer)return;timer=setTimeout(self._flush,30);});
+  this._timer=function(){return timer};
+  this._clearTimer=function(){if(timer){clearTimeout(timer);timer=null}};}
+ BatchedMO.prototype.observe=function(t,o){this._o.observe(t,o)};
+ BatchedMO.prototype.disconnect=function(){this._clearTimer();this._recs.length=0;this._o.disconnect()};
+ BatchedMO.prototype.takeRecords=function(){this._clearTimer();var out=this._recs.splice(0,this._recs.length);var nat=this._o.takeRecords();for(var i=0;i<nat.length;i++)out.push(nat[i]);return out};
+ window.MutationObserver=BatchedMO;
+ /* Only named injector/enhancer scans are throttled. Anonymous timers
+    (countdowns at 1000ms, polls, retries) keep their exact period. */
+ var INJECTOR=/^(inject|enhance|ensure|ensureBurger|ensureExplainButton|ensureLastStyle|sync|decorate|paint|scan|mount|place|theme|run|langOnly|init)$/;
+ var nativeSI=window.setInterval;
+ window.setInterval=function(fn,ms){var a=[].slice.call(arguments);
+  if(typeof ms==='number'&&ms>=600&&ms<=2000&&ms!==1000&&typeof fn==='function'&&INJECTOR.test(fn.name||''))a[1]=2500;
+  return nativeSI.apply(window,a);};
+})();
+</script>
+<style>/* S82 perf: phone GPU */
+@media (pointer:coarse){.topbar,.mushaf-bar,.question-actions,.lesson-foot,nav.mainnav,.mainnav,.w74-next-box{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https://i.ytimg.com https://upload.wikimedia.org https://commons.wikimedia.org; media-src 'self' data: blob: https://cdn.islamic.network https://everyayah.com https://audio.islamic.network; font-src 'self' data: https://fonts.gstatic.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com; worker-src 'self' blob:; connect-src 'self' https://wameed-ai.fryf2169.workers.dev https://api.alquran.cloud https://cdn.jsdelivr.net https://accounts.google.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -3439,7 +3469,7 @@ function nextLessonFor(kind, id){
   var idx = currentLessonIndex(kind,id);
   if(idx<0) return null;
   var name = kind==="lang" ? langById(id).name : trackById(id).name;
-  return {kind:kind,id:id,idx:idx,label:name+" — الدرس "+(idx+1)+": "+lessonTitle(kind,id,idx)};
+  return {kind:kind,id:id,idx:idx,label:name+" — الوحدة "+(unitIndex(idx)+1)+"، الدرس "+((idx%UNIT_SIZE)+1)+": "+lessonTitle(kind,id,idx)};
 }
 function trackProgress(kind, id, total){
   var done = 0;
@@ -3455,7 +3485,7 @@ function nextLesson(){
     if(valid && typeof lidx==="number" && lidx>=0 && lidx<TOTAL_LESSONS &&
        !S.completed[lessonId(lk,lid,lidx)] && isUnlocked(lk,lid,lidx)){
       var lname = lk==="lang" ? langById(lid).name : trackById(lid).name;
-      return {kind:lk,id:lid,idx:lidx,label:lname+" — الدرس "+(lidx+1)+": "+lessonTitle(lk,lid,lidx)};
+      return {kind:lk,id:lid,idx:lidx,label:lname+" — الوحدة "+(unitIndex(lidx)+1)+"، الدرس "+((lidx%UNIT_SIZE)+1)+": "+lessonTitle(lk,lid,lidx)};
     }
     if(valid){
       var sameTrack = nextLessonFor(lk,lid);
@@ -3953,7 +3983,7 @@ function lessonRowHTML(kind, id, idx){
   var inner = lessonPhotoHTML(kind, id, idx) +
     '<span class="lesson-card-top"><span class="lesson-card-icon" aria-hidden="true">'+stateIcon+'</span>'+
       '<span class="lesson-state">'+stateLabel+'</span></span>'+
-    '<span class="lesson-card-num">الدرس '+(idx+1)+'</span>'+
+    '<span class="lesson-card-num">الدرس '+((idx%UNIT_SIZE)+1)+' من الوحدة '+(unitIndex(idx)+1)+'</span>'+
     '<span class="lesson-card-title">'+esc(meta.title)+'</span>'+
     '<span class="lesson-card-meta">الوحدة '+meta.unit+' · '+esc(meta.level)+'<br>'+esc(meta.skill)+'</span>'+
     '<span class="lesson-card-progress" role="progressbar" aria-label="حالة إنجاز الدرس '+(idx+1)+'" aria-valuenow="'+progressPct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progressPct+'%"></i></span>'+
@@ -4430,7 +4460,8 @@ function pickSeeded(rng, arr, n){
   }
   return out;
 }
-function levelIndex(idx){ return Math.min(5, Math.floor(idx * 6 / TOTAL_LESSONS)); }
+var LEVEL_BOUNDS=[0,425,850,1250,1675,2075,2500];
+function levelIndex(idx){ for(var i=5;i>0;i--){ if(idx>=LEVEL_BOUNDS[i]) return i; } return 0; }
 function unitIndex(idx){ return Math.floor(idx/UNIT_SIZE); }
 
 /* Vocabulary bank: [Arabic, en, fr, de, es, it, tr] — 20 graded topics × 10 words */
@@ -5001,18 +5032,24 @@ function conceptsFor(trackId){
 
 /* ---- lesson metadata & generation ---- */
 function langTopic(idx){ return VOCAB_TOPICS[unitIndex(idx) % VOCAB_TOPICS.length]; }
+var LESSON_ANGLES=["في موقف حقيقي","بأمثلة من الحياة اليومية","تدريب سريع","حوار قصير","أسئلة وأجوبة","من الخطأ إلى الصواب","تحدي الذاكرة","استخدامات يومية","قصة قصيرة","مراجعة ذكية"];
 function lessonTitle(kind, id, idx){
+  var angle = LESSON_ANGLES[(Math.floor(idx/UNIT_SIZE) + (idx%UNIT_SIZE)) % LESSON_ANGLES.length];
   if(kind==="lang"){
     var l = langById(id);
     if(idx < l.units.length) return l.units[idx].title;
     var phase = [""," (توسيع)"," (تعميق)"," (تحديات)"," (احتراف)"," (إتقان)"][levelIndex(idx)];
-    return langTopic(idx).t + " — " + LANG_SKILLS[idx % LANG_SKILLS.length] + phase + " · الدرس " + (idx+1);
+    var topic = langTopic(idx);
+    var focus = topic.w[(idx*7 + Math.floor(idx/UNIT_SIZE)) % topic.w.length][0];
+    return topic.t + " — " + LANG_SKILLS[idx % LANG_SKILLS.length] + phase + ": «" + focus + "» " + angle;
   }
   var t = trackById(id);
   if(idx < t.lessons.length) return t.lessons[idx].title;
   var cs = conceptsFor(id);
-  var stage = [""," · تطبيق موسّع"," · تعميق"," · تحديات"," · احتراف"," · مشروع متكامل"][levelIndex(idx)];
-  return cs[idx % cs.length].t + stage + " · الدرس " + (idx+1);
+  var stage = [""," · تطبيق موسّع"," · تعميق"," · تحديات"," · احتراف"," · إتقان"][levelIndex(idx)];
+  var concept = cs[idx % cs.length];
+  var proj = (concept.proj && concept.proj.length) ? concept.proj[Math.floor(idx/cs.length) % concept.proj.length] : "";
+  return concept.t + stage + ": " + (proj || angle) + " — " + angle;
 }
 function lessonMeta(kind, id, idx){
   var lvl = levelIndex(idx);
@@ -7871,41 +7908,4 @@ function importWameedBackupFile(file){
     pendingWameedBackup = clean;
     openModal('<h2>' + T("استيراد النسخة الاحتياطية؟","Import this backup?") + '</h2>' +
       '<p class="muted">' + T(
-        "سيستبدل الاستيراد تقدمك وإعداداتك الحالية على هذا الجهاز بما في الملف. لا توجد مزامنة حساب، ولا يمكن التراجع إلا بنسخة احتياطية أخرى.",
-        "Importing replaces your current progress and settings on this device with the file. There is no account sync, and undo requires another backup.") + '</p>' +
-      '<div style="display:grid;gap:10px;margin-top:16px">' +
-      '<button class="btn block" id="backup-import-yes">' + T("نعم، استورد النسخة","Yes, import backup") + '</button>' +
-      '<button class="btn ghost block" onclick="closeModal()">' + T("إلغاء","Cancel") + '</button></div>');
-    $("#backup-import-yes").onclick = function(){
-      if(!pendingWameedBackup) return;
-      SAVE_FIELDS.forEach(function(field){
-        if(pendingWameedBackup[field] !== undefined) S[field] = pendingWameedBackup[field];
-      });
-      pendingWameedBackup = null;
-      saveState();
-      applyUiLang(S.uiLang || "ar", false);
-      updateStats();
-      closeModal();
-      go("settings");
-      toast(T("استُوردت النسخة الاحتياطية على هذا الجهاز","Backup imported on this device"));
-    };
-  };
-  reader.onerror = function(){
-    toast(T("تعذر قراءة ملف النسخة الاحتياطية","Could not read the backup file"));
-  };
-  reader.readAsText(file);
-}
-function wameedDiagnosticsText(){
-  var recognition = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-  var synthesis = "speechSynthesis" in window;
-  return [
-    "تشخيص وميض المحلي",
-    "الوقت: " + new Date().toISOString(),
-    "لغة الواجهة: " + (S.uiLang || "ar"),
-    "حجم الشاشة: " + window.innerWidth + "×" + window.innerHeight,
-    "الحفظ المحلي محجوب: " + (storageBlocked ? "نعم" : "لا"),
-    "تمييز صوتي في المتصفح: " + (recognition ? "متوفر" : "غير متوفر"),
-    "نطق صوتي في المتصفح: " + (synthesis ? "متوفر" : "غير متوفر"),
-    "آخر خطأ محلي: " + (WAMEED_LAST_ERROR || "لا يوجد خطأ مسجل في هذه الجلسة"),
-    "أخطاء مسجلة في الجلسة: " + WameedCore.errors.length,
-   
+        "سيستبدل الاستيراد تقدمك وإعداداتك الحالية على هذا ال
