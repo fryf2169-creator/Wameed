@@ -1,34 +1,4 @@
-,
-        "غيّر «مستواك» في لسان");
-    });
-    errCats.forEach(function(cat){
-      add("lisan","correction","تصحيح "+cat[1]+" في "+langNames[id]+" أثناء المحادثة",
-        "integrated","internal",
-        "يفهم جملتك حتى مع أخطاء إملائية، ويفحصها بحثًا عن هذا النوع وغيره، فيصححها كاملة ويشرح سبب كل خطأ يجده بالعربية مع فصل النحوي عن الإملائي والترقيم، ويسجله في سجل أخطائك.",
-        "قل أو اكتب للسان: صحح: ثم جملتك");
-    });
-    [["استمع وكرر جملة بمستواك","speechshadowing"],
-     ["تجزئة الجملة إلى أجزاء قصيرة للتقليد","echotalk"],
-     ["إبطاء نطق الجملة النموذجية","echotalk"],
-     ["مقارنة كلمات نطقك بالجملة الهدف","openpronounce"],
-     ["إعادة المحاولة على الكلمات الأضعف","pronunciada"],
-     ["محاكاة Shadowing مع مقاطع تعليمية","speechshadowing"]].forEach(function(d){
-      add("lisan","pronunciation","تدريب نطق "+langNames[id]+": "+d[0],
-        "integrated",d[1],
-        "تقييم تقريبي من تطابق الكلمات في النص الذي يميّزه متصفحك صوتيًا، وليس تحليل فونيمات.",
-        "في لسان اضغط «تدريب نطق ومحاكاة»");
-    });
-    add("lisan","listening","ترجمة آخر رد من لسان إلى العربية — "+langNames[id],
-      "integrated","internal","ترجمة عربية فورية لآخر رد دون إيقاف المحادثة.",
-      "في لسان اضغط «ترجم آخر رد»");
-    add("lisan","listening","إعادة سماع رد لسان ونطق أبطأ — "+langNames[id],
-      "integrated","echotalk","أعد سماع الرد بنفس السرعة أو بسرعة أبطأ للتقليد.",
-      "في لسان اضغط «أعد سماع الرد» أو «نطق أبطأ»");
-    add("lisan","vocab","شرح كلمة بالعربية أثناء مكالمة "+langNames[id],
-      "integrated","internal","معنى الكلمة ونطقها ومثال عليها من قاموس وميض وبنك جمله.",
-      "اكتب للسان: اشرح كلمة: ثم الكلمة");
-    add("lisan","vocab","كلمات موضوع المحادثة — "+langNames[id],
-      "integrated","internal","كلمات مفتاحية لموضوع مكالمتك الحالي مع معانيها العربية لتستخدمها فورًا.",
+ا العربية لتستخدمها فورًا.",
       "في لسان اضغط «كلمات الموضوع»");
     add("lisan","personal","موارد "+langNames[id]+" بمستواك يقترحها لسان",
       "integrated","internal","يقترح موردًا داخليًا وخارجيًا موثقًا حسب لغتك ومستواك وخطئك المتكرر.",
@@ -768,7 +738,7 @@ if(restored){
 </script>
 <script>
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=20261225-s81merge',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){}); });
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=20261225-s82perf',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){}); });
 }
 </script>
 <!-- WAMEED comprehensive improvement overlay 20 Dec 2026 -->
@@ -11792,6 +11762,61 @@ function syncHomeClass(){
 window.addEventListener('hashchange',syncHomeClass);
 document.addEventListener('DOMContentLoaded',syncHomeClass);
 syncHomeClass();
+})();
+</script>
+<!-- WAMEED S83 review fixes: quran cards/tools, touch targets, XP bidi, version badge, MO helper (Anti seq81 selective) -->
+<style id="wameed-s83-css">
+.quran-mode-card{height:auto!important;min-height:150px;aspect-ratio:auto!important;overflow:visible!important}
+.quran-mode-card p,.quran-mode-card span{overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important}
+@media (max-width:600px){
+  .quran-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+  .quran-tools .spacer{display:none!important}
+  .quran-tools>button,.quran-tools>label,.quran-tools>input,.quran-tools>select{min-width:0;width:100%;max-width:100%;position:relative;z-index:1;white-space:normal;line-height:1.3;min-height:44px}
+  #q-tafsir-all{position:relative;z-index:2;grid-column:1/-1}
+  .q-ayah-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .q-ayah-actions>button{min-width:0;width:100%;white-space:normal;min-height:44px}
+  main,#app main{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+  .assist-fab{width:44px!important;height:44px!important;inset-inline-end:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;opacity:.94}
+}
+button[aria-label="القائمة"],.menu-btn{min-width:44px!important;min-height:44px!important}
+.wameed-xp-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+</style>
+<script id="wameed-s83-js">
+(function(){'use strict';
+if(window.__wameedS83)return;window.__wameedS83=1;
+window.WAMEED_VERSION='S83';
+/* unified MutationObserver helper (Anti seq81): one observer, rAF debounce, re-entrancy guard */
+if(!window.WAMEED_MO){
+  var fns=[],scheduled=false,running=false,mo=null;
+  function flush(){scheduled=false;if(running)return;running=true;
+    try{for(var i=0;i<fns.length;i++){try{fns[i]();}catch(e){}}}finally{running=false;}}
+  function schedule(){if(scheduled||running)return;scheduled=true;
+    (window.requestAnimationFrame||function(cb){setTimeout(cb,16);})(flush);}
+  function ensure(){if(mo||!document.documentElement)return;
+    mo=new MutationObserver(schedule);
+    mo.observe(document.documentElement,{childList:true,subtree:true});}
+  window.WAMEED_MO={watch:function(fn){if(typeof fn!=='function')return;fns.push(fn);ensure();schedule();},flush:schedule};
+}
+function fixXpBidi(){
+  document.querySelectorAll('.w74-level-text:not([data-s83])').forEach(function(el){
+    el.setAttribute('data-s83','1');
+    el.innerHTML=el.innerHTML.replace(/(<span class="w74-level-current">\d+<\/span>\s*\/\s*100\s*XP)/,'<span class="wameed-xp-num">$1</span>');
+  });
+  document.querySelectorAll('main *').forEach(function(el){
+    if(el.children.length===0&&/^\s*\d+\s*\/\s*100\s*XP\s*$/.test(el.textContent||'')&&!el.classList.contains('wameed-xp-num'))
+      el.classList.add('wameed-xp-num');
+  });
+}
+function versionBadge(){
+  if(document.getElementById('wameed-ver'))return;
+  var host=document.querySelector('main');if(!host)return;
+  if(!/الإعدادات|حول|من نحن/.test(host.innerText||''))return;
+  var d=document.createElement('div');d.id='wameed-ver';
+  d.style.cssText='font-size:11px;opacity:.65;text-align:center;padding:10px 0 4px';
+  d.textContent='وميض · الإصدار S83';
+  host.appendChild(d);
+}
+window.WAMEED_MO.watch(function(){fixXpBidi();versionBadge();});
 })();
 </script>
 </body>
