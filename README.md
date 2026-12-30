@@ -3,6 +3,10 @@
 Arabic RTL learning platform: six foreign languages, six programming
 tracks, and a Quran section (reading/listening/tafsir only).
 Live: https://wameed-3ko.pages.dev — full Arabic readme: `README-AR.md`.
+Version in this repo: **S83** (27 Dec 2026). `index.html` is stored split
+in `index-parts/` — see `REASSEMBLE.txt`. Mushaf pages, images, flags,
+code logos, voice audio and icons are excluded from this repo and live
+only in the Cloudflare deploy package.
 
 ## Deploy (Cloudflare Pages, direct upload)
 This folder is the complete deploy package: `index.html` (the whole

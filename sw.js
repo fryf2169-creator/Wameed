@@ -4,7 +4,7 @@
    assets (python-worker.js, phrases.json, any .js/.json) are
    network-first so a fix is never masked by a stale cached copy;
    the cached copy is only an offline fallback. Page: network-first. */
-var CACHE = 'wameed-assets-v112-s81-merge';
+var CACHE = 'wameed-assets-v114-s83-review';
 var SHELL = ['index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
 function isPackMedia(pathname){
   return pathname.indexOf('/assets/quran-pages/') !== -1
@@ -68,8 +68,24 @@ self.addEventListener('fetch', function(e){
       });
     }));
   } else if(e.request.mode === 'navigate'){
-    e.respondWith(fetch(e.request).catch(function(){
-      return caches.match('index.html');
+    /* S82: startup was network-first for a 7MB page on every open.
+       Race network vs 900ms: fast network wins (fresh), slow network
+       serves cached shell instantly and updates cache in background. */
+    var net=fetch(e.request);
+    /* Keep the worker alive until the background cache update lands,
+       even when the cached shell wins the race below. */
+    e.waitUntil(net.then(function(res){
+      if(res&&res.ok)return caches.open(CACHE).then(function(cache){return cache.put('index.html',res.clone());});
+    }).catch(function(){}));
+    e.respondWith(Promise.race([
+      net,
+      new Promise(function(resolve){setTimeout(function(){
+        caches.match('index.html').then(function(hit){if(hit)resolve(hit);});
+      },900);})
+    ]).catch(function(){
+      return caches.match('index.html').then(function(hit){
+        return hit||new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وميض</title><style>body{font-family:system-ui,sans-serif;background:#0b1e3a;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center;line-height:1.8}</style><p>لا يوجد اتصال بالإنترنت الآن. افتح التطبيق مرة واحدة وأنت متصل ليُحفظ للعمل دون اتصال.</p>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+      });
     }));
   }
 });

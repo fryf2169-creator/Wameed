@@ -1,2 +1,4 @@
-index.html was split because GitHub upload limit. Reassemble:
-cat index.html.part-* > index.html
+index.html is split into index-parts/index.part00.txt .. index.part07.txt (WAMEED S83).
+Reassemble: python3 assemble-index.py
+or: cat index-parts/index.part*.txt > index.html
+Excluded from this repo: mushaf pages, images, flags, code logos, voice audio, icons (in the Cloudflare deploy package).
