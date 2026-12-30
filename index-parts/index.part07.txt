@@ -1,207 +1,4 @@
-ا العربية لتستخدمها فورًا.",
-      "في لسان اضغط «كلمات الموضوع»");
-    add("lisan","personal","موارد "+langNames[id]+" بمستواك يقترحها لسان",
-      "integrated","internal","يقترح موردًا داخليًا وخارجيًا موثقًا حسب لغتك ومستواك وخطئك المتكرر.",
-      "في لسان اضغط «موارد بمستواي»");
-    add("lisan","personal","خطة مراجعة من أخطاء مكالمات "+langNames[id],
-      "integrated","kaiwa","أخطاؤك المتكررة مرتبة بالأولوية مع أمثلة وموعد مراجعة.",
-      "في لسان اضغط «خطة مراجعة»");
-    add("lisan","personal","ذاكرة مكالمة "+langNames[id]+": اسمك ومكانك واهتماماتك",
-      "integrated","kaiwa","يتذكر ما عرّفت به نفسك داخل المكالمة ويبني عليه أسئلته.",
-      "عرّف بنفسك في بداية المكالمة");
-    add("lisan","quizzes","اختبار قصير وملخص تقدم من لسان — "+langNames[id],
-      "integrated","freelingo","ملخص جلستك ونقاط قوتك وضعفك، واختبار قصير من خمسة أسئلة بمستواك.",
-      "في لسان اضغط «ملخص وتقدمي» أو «اختبار قصير»");
-  });
-  langIds.forEach(function(id){
-    add("lisan","pronunciation","تحليل فونيمات دقيق لنطق "+langNames[id],
-      "server","openpronounce",
-      "تحليل كل صوت مفرد يحتاج نموذجًا صوتيًا وخادمًا؛ نطق وميض الحالي تطابق كلمات فقط.",
-      "");
-  });
-  add("lisan","conversation","مكالمة صوتية بذكاء اصطناعي خارجي لحظي","server","immergo",
-    "محادثة حرة بنموذج صوتي خارجي تحتاج خدمة وخادمًا؛ لسان الحالي يعمل ببنوك وميض المحلية.","");
-  add("lisan","listening","تحويل صوتك إلى نص بنموذج Whisper على خادم","server","whisper",
-    "تمييز صوتي أدق للهجات يحتاج خادمًا؛ الحالي تمييز متصفحك إن توفر.","");
-  add("lisan","pronunciation","نطق عصبي طبيعي بأصوات متعددة","server","piper",
-    "أصوات عصبية محلية أو خادمية؛ الحالي نطق متصفحك المدمج.","");
-  add("lisan","pronunciation","تقييم طلاقة شامل وإيقاع الكلام","reference","pronunciada",
-    "فكرة مرجعية لتقييم الطلاقة؛ غير مضمّنة كنموذج في نسخة الرابط.","");
-  /* ---- Wameed AI ---- */
-  langIds.forEach(function(id){
-    errCats.forEach(function(cat){
-      add("wameed","correction","تصحيح "+cat[1]+" في "+langNames[id],
-        "integrated","languagetool",
-        "محرك تصحيح وميض المحلي يفهم جملتك حتى مع أخطاء إملائية، ويفحصها بحثًا عن هذا النوع من الأخطاء وغيره، فيصحح الجملة كاملة ويشرح كل خطأ يجده بالعربية مع مثال مشابه، ويسجله لمراجعتك. LanguageTool مرجع فكرة فقط، لم يُضمّن محركه.",
-        "اكتب لوميض AI: صحح لي الجملة: ثم جملتك");
-    });
-  });
-  [["الإملاء والهمزات","تصحيح إملائي عربي مع شرح السبب"],
-   ["علامات الترقيم العربية","وضع الفاصلة والنقطة وعلامة الاستفهام في مواضعها"],
-   ["المطابقة والنحو","تصحيح أخطاء المطابقة والتراكيب الشائعة"],
-   ["حروف الجر والتراكيب","اختيار حرف الجر والتركيب الصحيح"],
-   ["اختيار الكلمة العربية","تنبيه لاختيار كلمة أدق في السياق"]].forEach(function(c){
-    add("wameed","correction","تصحيح العربية: "+c[0],"integrated","internal",
-      c[1]+"، مع فصل الخطأ النحوي عن الإملائي والترقيم.",
-      "اكتب لوميض AI: صحح عربي: ثم جملتك");
-  });
-  var grammarAreas = ["زمن الماضي","زمن المستقبل","النفي","تكوين السؤال","المقارنة","الشرط"];
-  langIds.forEach(function(id){
-    grammarAreas.forEach(function(g){
-      add("wameed","grammar","شرح قاعدة "+g+" في "+langNames[id],
-        "integrated","internal",
-        "يبحث في قواعد "+langNames[id]+" داخل التطبيق ويعرض الشرح والأمثلة والخطأ الشائع ومثالًا من بنك الجمل؛ إن لم يجد قاعدة مطابقة يقول ذلك صراحة ولا يخترع شرحًا.",
-        "اكتب: اشرح قاعدة "+g+" في "+langNames[id]);
-    });
-    levels.forEach(function(lv){
-      add("wameed","vocab","جملة "+langNames[id]+" بمستوى "+lv[1].split(" —")[0]+" مع ترجمتها",
-        "integrated","tatoeba",
-        "جملة من بنك جمل وميض مصنفة بالمستوى والموضوع والوظيفة، مع معناها العربي. Tatoeba مرجع فكرة الجمل المترجمة فقط.",
-        "اكتب: اعطني جملة بمستواي في "+langNames[id]);
-    });
-    add("wameed","vocab","معنى كلمة في "+langNames[id]+" ونطقها ومثالها",
-      "integrated","internal","من قاموس وميض وبطاقاته وبنك جمله، لا من ذاكرة مولّدة.",
-      "اكتب: ما معنى كلمة …؟");
-    add("wameed","vocab","كلمات اليوم في "+langNames[id],
-      "integrated","internal","كلمات مختارة ليومك مع معانيها ونطقها ومثال لكل كلمة.",
-      "اكتب: كلمات اليوم في "+langNames[id]);
-    add("wameed","pronunciation","نطق كلمة في "+langNames[id]+" بصوت المتصفح",
-      "integrated","internal","ينطق الكلمة أو العبارة بصوت متصفحك لتسمعها وتكررها.",
-      "اكتب: انطق كلمة …");
-    add("wameed","conversation","سياق محادثة ومتابعة في "+langNames[id]+" — «ليه؟» و«مثال آخر»",
-      "integrated","spokengpt","يتذكر آخر جملة وقاعدة وكلمة في الجلسة ويبني عليها الشرح والمثال التالي.",
-      "بعد أي شرح اكتب: ليه؟ أو مثال آخر");
-    add("wameed","stories","قصة تفاعلية قصيرة ب"+langNames[id],
-      "integrated","internal","قصة باختيارات وأسئلة فهم من بنك جمل وميض بمستواك وموضوعك.",
-      "اكتب: احكي لي قصة تفاعلية في "+langNames[id]);
-    add("wameed","stories","قصة تفاعلية بمستوى متقدم أو موضوع محدد — "+langNames[id],
-      "integrated","internal","اختر مستوى القصة وموضوعها، وتابع باختياراتك حتى نهايتها.",
-      "اكتب: قصة تفاعلية متقدمة عن السفر في "+langNames[id]);
-    add("wameed","quizzes","تمرين "+langNames[id]+" بمستواك مع تلميح متدرج",
-      "integrated","internal","سؤال تدريبي من بنوك التطبيق وتلميح لا يكشف الحل مباشرة.",
-      "اكتب: اعطني تمرين بمستواي في "+langNames[id]);
-    add("wameed","quizzes","اختبار قصير في "+langNames[id],
-      "integrated","internal","اختبار قصير من خمسة أسئلة بمستواك مع نتيجة وشرح.",
-      "اكتب: اعطني اختبار قصير في "+langNames[id]);
-    add("wameed","writing","إملاء وكتابة استماعية في "+langNames[id]+": اسمع واكتب",
-      "integrated","internal","ينطق جملة بمستواك بصوت متصفحك، تكتبها، فيقارن ويصحح الفرق.",
-      "اكتب: اعطني إملاء في "+langNames[id]);
-    add("wameed","personal","خطة مراجعة ذكية في "+langNames[id]+" من أخطائك المتكررة",
-      "integrated","fsrs","أخطاؤك مرتبة بالأولوية والاستحقاق مع أمثلة وخطوة تالية. FSRS مرجع فكرة الجدولة فقط.",
-      "اكتب: اعطني خطة مراجعة لأخطائي المتكررة");
-    add("wameed","personal","موارد "+langNames[id]+" حسب خطئك المتكرر ومستواك",
-      "integrated","internal","يرشح موردًا داخليًا وخارجيًا موثقًا يناسب لغتك ومهارتك الأضعف وخطأك المتكرر.",
-      "اكتب: رشح لي موارد في "+langNames[id]);
-    add("wameed","personal","تقرير مستوى ونقاط ضعف في "+langNames[id],
-      "integrated","freelingo","تحليل أدائك المحفوظ: مستوى تقديري ومهارات قوية وضعيفة وخطوة تالية.",
-      "اكتب: قيّم مستواي ونقاط ضعفي في "+langNames[id]);
-    add("wameed","reading","شرح وترجمة جملة في "+langNames[id]+" كلمة كلمة",
-      "integrated","internal","يفكك الجملة إلى كلماتها المعروفة في قاموس وميض ويترجمها من عباراته.",
-      "اكتب: اشرح الجملة: ثم الجملة");
-  });
-  var trackNames = {python:"Python",javascript:"JavaScript",html:"HTML",css:"CSS",
-    cpp:"C++",java:"Java"};
-  ["python","javascript","html","css","cpp","java"].forEach(function(id){
-    add("wameed","coding","شرح درس "+trackNames[id]+" الحالي","integrated","internal",
-      "يشرح درسك من محتوى المسار وسيناريوه وأمثلته.","اكتب: اشرح درسي في "+trackNames[id]);
-    add("wameed","coding","مثال كود "+trackNames[id]+" بمستواك وموضوعك","integrated","exercism",
-      "مثال قصير مصنف بالمستوى والموضوع مع شرح عربي. Exercism مرجع فكرة التمارين فقط.",
-      "اكتب: اعطني مثال كود في "+trackNames[id]);
-    add("wameed","coding","شرح كود "+trackNames[id]+" تلصقه بنفسك","integrated","mdn",
-      "يقرأ الكود الملصق ويشرح بنيته وأجزاءه من قواعد وميض. MDN مرجع توثيق فقط.",
-      "اكتب: اشرح كود … ثم الصق الكود");
-    add("wameed","coding","تشخيص رسالة خطأ "+trackNames[id],"integrated","internal",
-      "الصق رسالة الخطأ كما هي فيشرح سببها الشائع وطريقة إصلاحها.",
-      "الصق رسالة الخطأ في محادثة وميض AI");
-    add("wameed","coding","تحدي برمجة في "+trackNames[id],"integrated","exercism",
-      "تحدٍّ قصير بمستواك مع تلميح، وحلّه في محرر أكواد وميض.",
-      "اكتب: اعطني تحدي برمجة في "+trackNames[id]);
-    add("wameed","coding","مشروع مصغر مقترح في "+trackNames[id],"integrated","freecodecamp",
-      "مشروع بخطوات عملية من مسار "+trackNames[id]+" في وميض. freeCodeCamp مرجع فكرة المشاريع فقط.",
-      "اكتب: اقترح مشروعًا في "+trackNames[id]);
-  });
-  add("wameed","quran","عرض آية برقمها من النص الموثق","integrated","tanzil",
-    "النص العثماني من Tanzil حرفيًا دون تغيير حرف أو تشكيل، منفصلًا عن أي شرح.",
-    "اكتب: آية 36:58");
-  add("wameed","quran","تفسير سورة وآية من مصدره","integrated","tanzil",
-    "التفسير الميسر من مصدره الموثق، معروضًا منفصلًا عن النص القرآني.",
-    "اكتب: تفسير سورة البقرة آية 255");
-  add("wameed","quran","آية الكرسي بنصها وتفسيرها","integrated","tanzil",
-    "نص موثق وتفسير ميسر من مصدرهما، دون إعادة صياغة.","اكتب: تفسير آية الكرسي");
-  add("wameed","quran","بحث عبارة قرآنية حرفيًا وتحديد موضعها","integrated","qurantech",
-    "يبحث عن العبارة بين علامتي تنصيص في النص الداخلي الموثق ويعرض موضعها.",
-    "ضع العبارة بين « » في محادثة وميض AI");
-  add("wameed","quran","فصل النص القرآني عن التفسير والشرح","internal","internal",
-    "قاعدة داخلية صارمة: النص وحده من مصدره، والتفسير وحده من مصدره، ولا خلط بينهما.","");
-  add("wameed","quran","توثيق مصدر النص وترخيصه عند كل عرض","integrated","tanzil",
-    "يذكر Tanzil Quran Text وترخيص CC BY 3.0 مع كل آية يعرضها.","");
-  add("wameed","quran","إرشادك إلى صفحة الآية في المصحف الرقمي","integrated","internal",
-    "يذكر رقم صفحة الآية في مصحف وميض الرقمي لتفتحها بنفسك.","");
-  add("wameed","quran","موارد قرآن موثوقة مقترحة","integrated","quranapi",
-    "يرشح المصحف الرقمي والقرآن الآلي وروابط خارجية موثقة بمصدرها وطبيعتها.",
-    "اكتب: رشح لي موارد قرآن");
-  add("wameed","quran","تحليل تجويد صوتي لتلاوتك","server","openpronounce",
-    "تحليل أحكام التجويد من صوتك يحتاج نموذجًا صوتيًا وخادمًا؛ غير مفبرك هنا.","");
-  add("wameed","quran","تفسير موسع مولّد بذكاء خارجي","server","quranapi",
-    "شرح تفسيري حر بذكاء خارجي غير متاح في نسخة الرابط؛ التفسير المعروض من مصدره فقط.","");
-  add("wameed","personal","خطة اليوم: درس ومراجعة ومورد في جلسة واحدة","integrated","internal",
-    "يجمع درسك التالي وأخطاءك المستحقة وبطاقاتك وموردًا مقترحًا في خطة يومية قصيرة.",
-    "اكتب: اعطني خطة اليوم");
-  buildAiCaps._cache = caps;
-  return caps;
-}
-var CAP500_STATE = {owner:"all",domain:"all",status:"all",q:"",shown:30};
-function cap500Filtered(){
-  var q = CAP500_STATE.q.trim().toLowerCase();
-  return buildAiCaps().filter(function(c){
-    if(CAP500_STATE.owner!=="all" && c.owner!==CAP500_STATE.owner) return false;
-    if(CAP500_STATE.domain!=="all" && c.domain!==CAP500_STATE.domain) return false;
-    if(CAP500_STATE.status!=="all" && c.status!==CAP500_STATE.status) return false;
-    if(q){
-      var src = AI_SRC[c.source] || AI_SRC.internal;
-      var hay = (c.name+" "+c.desc+" "+(AI_CAP_DOMAINS[c.domain]||"")+" "+
-        (AI_CAP_STATUS[c.status]||"")+" "+src.name+" "+c.tryCmd).toLowerCase();
-      var words = q.split(/\s+/);
-      for(var wi=0;wi<words.length;wi++)
-        if(words[wi] && hay.indexOf(words[wi])<0) return false;
-    }
-    return true;
-  });
-}
-function cap500ItemHtml(c){
-  var src = AI_SRC[c.source] || AI_SRC.internal;
-  var srcHtml = src.url
-    ? '<a href="'+esc(src.url)+'" target="_blank" rel="noopener">'+esc(src.name)+'</a>'
-    : esc(src.name);
-  return '<article class="cap500-item"><b>'+esc(c.name)+'</b> — '+
-    '<span class="cap-status">'+esc(AI_CAP_STATUS[c.status])+'</span><br>'+
-    '<span class="cap500-meta">'+(c.owner==="lisan"?"لسان AI":"وميض AI")+' · '+
-    esc(AI_CAP_DOMAINS[c.domain]||c.domain)+' · المصدر: '+srcHtml+' · '+esc(src.license)+
-    '</span><br><span class="small muted">'+esc(c.desc)+'</span>'+
-    (c.tryCmd ? '<br><span class="cap500-try">جرّبها: '+esc(c.tryCmd)+'</span>' : '')+
-    '</article>';
-}
-SCREENS["ai-skills"] = function(){
-  var list = cap500Filtered();
-  var visible = list.slice(0, CAP500_STATE.shown);
-  var ownerOpts = [{id:"all",name:"لسان ووميض AI معًا"},
-    {id:"lisan",name:"لسان AI فقط"},{id:"wameed",name:"وميض AI فقط"}];
-  var domainOpts = [{id:"all",name:"كل المجالات"}].concat(
-    Object.keys(AI_CAP_DOMAINS).map(function(k){return {id:k,name:AI_CAP_DOMAINS[k]};}));
-  var statusOpts = [{id:"all",name:"كل الحالات"}].concat(
-    Object.keys(AI_CAP_STATUS).map(function(k){return {id:k,name:AI_CAP_STATUS[k]};}));
-  return backRow("مكتبة قدرات لسان ووميض AI",
-    "قدرات لسان ووميض AI وحدهما، موزعة بينهما على المحادثة والتصحيح والقواعد والمفردات والنطق والاستماع والقراءة والكتابة والقصص والاختبارات والبرمجة والقرآن والتخصيص. كل قدرة بمصدرها الحقيقي وحالتها الصادقة: ما يعمل في التطبيق الآن، وما هو مرجع فكرة، وما يحتاج خادمًا أو ذكاء خارجيًا فلا ندّعيه.",
-    "resources")+
-    '<div class="cap500-filters">'+
-    '<input class="res-search" id="cap500-search" type="search" placeholder="ابحث في القدرات: تصحيح، نطق، Python، قرآن، Whisper…" value="'+esc(CAP500_STATE.q)+'" aria-label="ابحث في قدرات لسان ووميض AI">'+
-    resChipRow("المساعد","cap500-owner",ownerOpts,CAP500_STATE.owner)+
-    resChipRow("المجال","cap500-domain",domainOpts,CAP500_STATE.domain)+
-    resChipRow("الحالة","cap500-status",statusOpts,CAP500_STATE.status)+
-    '</div>'+
-    (visible.length
-      ? '<div class="cap500-list">'+visible.map(cap500ItemHtml).join("")+'</div>'
-      : '<div class="res-empty">لا قدرة مطابقة لبحثك وتصنيفك الحالي.</div>')+
+ass="res-empty">لا قدرة مطابقة لبحثك وتصنيفك الحالي.</div>')+
     (list.length > visible.length
       ? '<button class="btn soft res-more" type="button" id="cap500-more">عرض المزيد من القدرات</button>' : '')+
     '<p class="small muted" style="margin-top:16px;line-height:1.85">لم ننسخ كود أي مشروع خارجي داخل وميض؛ القدرات المدمجة منفذة بمحركات وميض المحلية وبنوكه، والمشاريع المذكورة مصادر أفكار موثقة بتراخيصها. لسان ووميض AI مساعدان مدمجان في التطبيق، وليسا خدمة ذكاء اصطناعي خارجية في نسخة الرابط.</p>';
@@ -3603,7 +3400,7 @@ button:disabled,.btn:disabled{background:#E5E0D2!important;color:#5B5340!importa
 /* flashcard credit smaller Arabic label via JS; size here */
 .flash-credit,.lesson-photo-credit,.image-answer-credit{font-size:11px!important;opacity:.85}
 /* code / scenario values LTR */
-code,pre,.code-text,[class*=code]{direction:ltr;unicode-bidi:isolate}
+code,pre,.code-text,:not(body):not(html)[class*=code]{direction:ltr;unicode-bidi:isolate}
 .lesson-scenario p{unicode-bidi:plaintext}
 /* Lissan player not covering chat */
 .lisan-player,.audio-player,.quran-player{position:sticky!important;bottom:0;z-index:5;max-height:72px}
@@ -11813,11 +11610,549 @@ function versionBadge(){
   if(!/الإعدادات|حول|من نحن/.test(host.innerText||''))return;
   var d=document.createElement('div');d.id='wameed-ver';
   d.style.cssText='font-size:11px;opacity:.65;text-align:center;padding:10px 0 4px';
-  d.textContent='وميض · الإصدار S83';
+  d.textContent='وميض · الإصدار S85';
   host.appendChild(d);
 }
 window.WAMEED_MO.watch(function(){fixXpBidi();versionBadge();});
 })();
 </script>
+
+<!-- WAMEED S84 fix: prevent theme/CSS bleed on home, fix LTR flip on body.w43-code, hide duplicate .w69-bell off-path -->
+<style id="wameed-s84-fix-css">
+body.w43-code{direction:rtl!important;unicode-bidi:normal!important}
+body:not(.w69-path) .w69-bell,body.w74-home .w69-bell,body.wameed-is-home .w69-bell{display:none!important}
+</style>
+<script id="wameed-s84-fix-js">
+(function(){'use strict';
+if(window.__wameedS84)return;window.__wameedS84=1;
+window.WAMEED_VERSION='S85';
+
+function syncAllRoutes(){
+  var b=document.body;
+  if(!b)return;
+  var h=location.hash||'';
+  var isHome=!h||h==='#'||h==='#/'||/^#\/home(\/|$|\?)/.test(h);
+  var isLangPath=/^#\/lang-path(\/|$|\?)/.test(h);
+  var isCodePath=/^#\/track-path(\/|$|\?)/.test(h);
+  var isPath=isLangPath||isCodePath;
+  var isSections=/^#\/sections(\/|$|\?)/.test(h);
+  var isLesson=/^#\/lesson(\/|$|\?)/.test(h);
+
+  b.classList.toggle('wameed-is-home',isHome);
+  b.classList.toggle('w74-home',isHome);
+  b.classList.toggle('w69-path',isPath);
+  b.classList.toggle('w72-lang',isLangPath);
+  b.classList.toggle('w43-code',isCodePath);
+  b.classList.toggle('w34-lang-only',isLangPath);
+  b.classList.toggle('w35-lang-only',isLangPath);
+  b.classList.toggle('w36-lang',isLangPath);
+  b.classList.toggle('w36-clean',isLangPath||isSections);
+  if(!isLesson)b.classList.remove('w70-q');
+
+  if(!isPath){
+    document.querySelectorAll('.w69-bell').forEach(function(el){el.style.display='none';});
+  }else{
+    document.querySelectorAll('.w69-bell').forEach(function(el,i){el.style.display=i===0?'':'none';});
+  }
+}
+
+function wrapGo(){
+  if(typeof window.go==='function'&&!window.__w84go){
+    window.__w84go=1;
+    var origGo=window.go;
+    window.go=function(){
+      var r=origGo.apply(this,arguments);
+      syncAllRoutes();
+      setTimeout(syncAllRoutes,0);
+      setTimeout(syncAllRoutes,120);
+      return r;
+    };
+  }
+}
+
+window.addEventListener('hashchange',function(){syncAllRoutes();setTimeout(syncAllRoutes,0);setTimeout(syncAllRoutes,120);},true);
+window.addEventListener('popstate',function(){syncAllRoutes();setTimeout(syncAllRoutes,0);},true);
+document.addEventListener('DOMContentLoaded',function(){wrapGo();syncAllRoutes();});
+wrapGo();
+syncAllRoutes();
+
+var lastHash=location.hash||'';
+setInterval(function(){
+  wrapGo();
+  var h=location.hash||'';
+  if(h!==lastHash){lastHash=h;syncAllRoutes();}
+},150);
+window.WAMEED_S84={syncAllRoutes:syncAllRoutes};
+})();
+</script>
+
+<style id="wameed-s84-mobile-css">
+/* S84 Mobile Polish: prevent horizontal overflow, unify bottom nav & safe-area, fix narrow topbar crowding */
+html,body{max-width:100%;overflow-x:clip}
+@media(max-width:760px){
+  /* Consistent RTL + no clipping on topbar across home & paths */
+  html[dir] body .topbar,html[dir] body .topbar-in{
+    direction:rtl!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    overflow-x:clip!important;
+  }
+  /* Narrow phones (<=420px): keep all 8 topbar items neatly inside viewport */
+  @media(max-width:420px){
+    body.w74-home .topbar-in{gap:3px!important;padding:8px 8px 10px!important}
+    body.w74-home .topbar .stat-chip:not(.lang-toggle){padding:3px 5px!important;font-size:10px!important;gap:2px!important}
+    body.w74-home .mini-brand{width:32px!important;height:32px!important}
+    body.w74-home .mini-logo{width:28px!important;height:28px!important}
+    body.w74-home #head-profile{width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important}
+  }
+  /* Unified fixed bottom nav with iOS/Android safe-area support */
+  html[dir] body nav.mainnav{
+    position:fixed!important;
+    bottom:0!important;left:0!important;right:0!important;
+    height:calc(68px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+    box-sizing:border-box!important;
+    z-index:55!important;
+  }
+  html[dir] body #nav-row{
+    display:grid!important;
+    grid-template-columns:repeat(5,1fr)!important;
+    align-items:center!important;
+    height:68px!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:4px 6px 8px!important;
+    gap:2px!important;
+    box-sizing:border-box!important;
+  }
+  html[dir] body #nav-row button[data-nav="sections"]{display:none!important}
+  html[dir] body #nav-row button{
+    min-width:0!important;
+    height:52px!important;
+    padding:4px 2px!important;
+    font-size:10.5px!important;
+    gap:2px!important;
+    border-radius:12px!important;
+  }
+  /* Keep FAB cleanly above bottom nav on phones with gesture bars */
+  html[dir] body #assist-fab,
+  html[dir] body.w74-home #assist-fab{
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    left:12px!important;
+    right:auto!important;
+  }
+  /* Clean bottom scroll clearance without giant empty tail */
+  html[dir] body.w74-home main{
+    padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html[dir] body:not(.w74-home) main{
+    padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  }
+  /* Keep winding path cleanly centered inside mobile viewport */
+  html[dir] body.w69-path .winding-path,
+  html[dir] body.w72-lang .winding-path{
+    direction:rtl!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    overflow-x:clip!important;
+  }
+}
+@media(max-width:760px){
+  /* Ensure nested media query fallback for browsers that don't nest @media cleanly */
+}
+@media(max-width:420px){
+  body.w74-home .topbar-in{gap:3px!important;padding:8px 8px 10px!important}
+  body.w74-home .topbar .stat-chip:not(.lang-toggle){padding:3px 5px!important;font-size:10px!important;gap:2px!important}
+  body.w74-home .mini-brand{width:32px!important;height:32px!important}
+  body.w74-home .mini-logo{width:28px!important;height:28px!important}
+  body.w74-home #head-profile{width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important}
+}
+</style>
+
+
+<!-- WAMEED S84 Design #3: Floating white tab bar, colorful duotone icons, raised center Quran badge, locked across all routes -->
+<style id="wameed-s84-tabs-v3-css">
+html[dir] body nav.mainnav,
+html[dir] body.w69-path nav.mainnav,
+html[dir] body.w72-lang nav.mainnav,
+html[dir] body.w43-code nav.mainnav{
+  background:#FFFFFF!important;
+  border-color:#EFE8DA!important;
+  box-shadow:0 8px 28px rgba(20,44,102,.10),0 2px 8px rgba(20,44,102,.05)!important;
+  overflow:visible!important;
+}
+html[dir] body #nav-row,
+html[dir] body.w69-path #nav-row,
+html[dir] body.w72-lang #nav-row,
+html[dir] body.w43-code #nav-row{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+html[dir] body #nav-row button[data-nav="sections"],
+html[dir] body.w69-path #nav-row button[data-nav="sections"],
+html[dir] body.w72-lang #nav-row button[data-nav="sections"],
+html[dir] body.w43-code #nav-row button[data-nav="sections"]{
+  display:none!important;
+}
+/* Fixed RTL tab order matching Design #3 */
+html[dir] body #nav-row button[data-nav="home"]{order:1!important}
+html[dir] body #nav-row button[data-nav="languages"]{order:2!important}
+html[dir] body #nav-row button[data-nav="quran"]{order:3!important}
+html[dir] body #nav-row button[data-nav="coding"]{order:4!important}
+html[dir] body #nav-row button[data-nav="leaderboard"]{order:5!important}
+
+html[dir] body #nav-row button,
+html[dir] body.w69-path #nav-row button,
+html[dir] body.w72-lang #nav-row button,
+html[dir] body.w43-code #nav-row button{
+  background:transparent!important;
+  border:0!important;
+  border-radius:16px!important;
+  color:#4B5563!important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Tahoma",Arial,sans-serif!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+  position:relative!important;
+  overflow:visible!important;
+  transition:transform .16s ease,color .16s ease,background-color .16s ease!important;
+}
+html[dir] body #nav-row button .nav-ico,
+html[dir] body.w69-path #nav-row button .nav-ico,
+html[dir] body.w72-lang #nav-row button .nav-ico,
+html[dir] body.w43-code #nav-row button .nav-ico{
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+}
+html[dir] body #nav-row button svg.w84-ico{
+  width:28px!important;
+  height:28px!important;
+  display:block!important;
+  flex-shrink:0!important;
+}
+/* Active regular tab */
+html[dir] body #nav-row button:not([data-nav="quran"])[aria-current="page"],
+html[dir] body.w69-path #nav-row button:not([data-nav="quran"])[aria-current="page"],
+html[dir] body.w72-lang #nav-row button:not([data-nav="quran"])[aria-current="page"],
+html[dir] body.w43-code #nav-row button:not([data-nav="quran"])[aria-current="page"]{
+  color:#142C66!important;
+  font-weight:900!important;
+  background:#EEF3FB!important;
+}
+/* Raised center circular Quran badge (Design #3 hero button) */
+html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+  width:56px!important;
+  height:56px!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 28%,#3B82F6 0%,#1D4ED8 60%,#142C66 100%)!important;
+  border:3.5px solid #F5BE41!important;
+  box-shadow:0 6px 18px rgba(29,78,216,.38),0 0 12px rgba(245,190,65,.40)!important;
+  box-sizing:border-box!important;
+  transition:transform .18s ease,box-shadow .18s ease!important;
+}
+html[dir] body #nav-row button[data-nav="quran"] svg.w84-ico{
+  width:30px!important;
+  height:30px!important;
+}
+html[dir] body #nav-row button[data-nav="quran"]{
+  color:#142C66!important;
+  font-weight:900!important;
+  background:transparent!important;
+}
+html[dir] body #nav-row button[data-nav="quran"][aria-current="page"] .nav-ico{
+  box-shadow:0 8px 22px rgba(29,78,216,.50),0 0 0 4px rgba(245,190,65,.28)!important;
+  transform:scale(1.06)!important;
+}
+
+/* Mobile floating rounded bottom bar with raised center Quran circle */
+@media(max-width:760px){
+  html[dir] body nav.mainnav,
+  html[dir] body.w69-path nav.mainnav,
+  html[dir] body.w72-lang nav.mainnav,
+  html[dir] body.w43-code nav.mainnav{
+    position:fixed!important;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    left:10px!important;
+    right:10px!important;
+    height:68px!important;
+    padding-bottom:0!important;
+    border-radius:26px!important;
+    border:1px solid #EFE8DA!important;
+    background:#FFFFFF!important;
+    box-shadow:0 10px 30px rgba(20,44,102,.12),0 2px 8px rgba(20,44,102,.06)!important;
+    overflow:visible!important;
+    z-index:55!important;
+  }
+  html[dir] body #nav-row,
+  html[dir] body.w69-path #nav-row,
+  html[dir] body.w72-lang #nav-row,
+  html[dir] body.w43-code #nav-row{
+    display:grid!important;
+    grid-template-columns:repeat(5,1fr)!important;
+    align-items:center!important;
+    height:68px!important;
+    padding:4px 6px!important;
+    gap:2px!important;
+    margin:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html[dir] body #nav-row button,
+  html[dir] body.w69-path #nav-row button,
+  html[dir] body.w72-lang #nav-row button,
+  html[dir] body.w43-code #nav-row button{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    height:56px!important;
+    min-height:0!important;
+    padding:4px 2px!important;
+    gap:3px!important;
+    font-size:10.5px!important;
+    line-height:1.15!important;
+  }
+  html[dir] body #nav-row button[data-nav="quran"]{
+    margin-top:-26px!important;
+    height:76px!important;
+    justify-content:flex-start!important;
+    gap:4px!important;
+  }
+  html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+    width:58px!important;
+    height:58px!important;
+  }
+  html[dir] body #assist-fab,
+  html[dir] body.w74-home #assist-fab{
+    bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html[dir] body.w74-home main{
+    padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html[dir] body:not(.w74-home) main{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+/* Desktop sidebar keeps the same colorful Design #3 icons neatly aligned */
+@media(min-width:761px){
+  html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+    width:38px!important;
+    height:38px!important;
+    border-width:2.5px!important;
+    flex-shrink:0!important;
+  }
+  html[dir] body #nav-row button[data-nav="quran"] svg.w84-ico{
+    width:22px!important;
+    height:22px!important;
+  }
+}
+</style>
+<script id="wameed-s84-tabs-v3-js">
+(function(){'use strict';
+if(window.__wameedTabsV3)return;window.__wameedTabsV3=1;
+
+var ICONS={
+  home:'<svg class="w84-ico" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M5 14.5L16 5.5L27 14.5V25C27 26.1 26.1 27 25 27H7C5.9 27 5 26.1 5 25V14.5Z" fill="#FF8A65" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>'
+    +'<path d="M3 15L16 4L29 15" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<rect x="12.5" y="18" width="7" height="9" rx="1.5" fill="#FFF3E0" stroke="#1E293B" stroke-width="2"/>'
+    +'</svg>',
+  languages:'<svg class="w84-ico" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<circle cx="16" cy="16" r="11.5" fill="#2DD4BF" stroke="#1E293B" stroke-width="2"/>'
+    +'<ellipse cx="16" cy="16" rx="5.5" ry="11.5" fill="#67E8F9" fill-opacity=".55" stroke="#1E293B" stroke-width="1.8"/>'
+    +'<path d="M5 16H27M6.5 10.5H25.5M6.5 21.5H25.5" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>'
+    +'</svg>',
+  quran:'<svg class="w84-ico" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M16 9C13.5 7 9.5 6.8 6 8.2V20.5C9.5 19.2 13.5 19.5 16 21.5C18.5 19.5 22.5 19.2 26 20.5V8.2C22.5 6.8 18.5 7 16 9Z" fill="#FFFFFF" stroke="#142C66" stroke-width="1.6" stroke-linejoin="round"/>'
+    +'<path d="M16 9V21.5" stroke="#142C66" stroke-width="1.5"/>'
+    +'<path d="M9 12.2H13.2M9 15.2H13.2M18.8 12.2H23M18.8 15.2H23" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round"/>'
+    +'<path d="M8.5 26.5L16 21.5L23.5 26.5" stroke="#F5BE41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'</svg>',
+  coding:'<svg class="w84-ico" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="6" y="7" width="20" height="14" rx="2.5" fill="#A78BFA" stroke="#1E293B" stroke-width="2"/>'
+    +'<rect x="8.5" y="9.5" width="15" height="9" rx="1" fill="#EDE9FE"/>'
+    +'<path d="M12.5 12L10.5 14L12.5 16M19.5 12L21.5 14L19.5 16M17 11.2L15 16.8" stroke="#4C1D95" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="M3.5 23.5H28.5L26.5 26H5.5L3.5 23.5Z" fill="#C4B5FD" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>'
+    +'</svg>',
+  leaderboard:'<svg class="w84-ico" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M9.5 8H22.5V14.5C22.5 18.2 19.6 21 16 21C12.4 21 9.5 18.2 9.5 14.5V8Z" fill="#FBBF24" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>'
+    +'<path d="M9.5 10H6.5C6.5 13.5 8 15.2 9.5 15.5M22.5 10H25.5C25.5 13.5 24 15.2 22.5 15.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>'
+    +'<path d="M16 21V24.5M11.5 26.5H20.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<path d="M16 11.2L17 13.2L19.2 13.5L17.6 15L18 17.2L16 16.1L14 17.2L14.4 15L12.8 13.5L15 13.2L16 11.2Z" fill="#FFFBEB" stroke="#1E293B" stroke-width="1.2" stroke-linejoin="round"/>'
+    +'<circle cx="5" cy="6.5" r="1.3" fill="#F59E0B"/><circle cx="27" cy="7.5" r="1.3" fill="#F59E0B"/>'
+    +'</svg>'
+};
+
+function applyIcons(){
+  var row=document.getElementById('nav-row');
+  if(!row)return;
+  Object.keys(ICONS).forEach(function(key){
+    var btn=row.querySelector('button[data-nav="'+key+'"]');
+    if(!btn)return;
+    var ico=btn.querySelector('.nav-ico');
+    if(!ico){
+      ico=document.createElement('span');
+      ico.className='nav-ico';
+      btn.insertBefore(ico,btn.firstChild);
+    }
+    if(ico.getAttribute('data-w84-ico')!==key){
+      ico.innerHTML=ICONS[key];
+      ico.setAttribute('data-w84-ico',key);
+    }
+  });
+}
+
+applyIcons();
+document.addEventListener('DOMContentLoaded',applyIcons);
+window.addEventListener('hashchange',function(){setTimeout(applyIcons,30);setTimeout(applyIcons,250);});
+setInterval(applyIcons,700);
+})();
+</script>
+
+<style id="wameed-s85-smaller-icons-css">
+/* S85: Reduce icon sizes proportionally across the whole app */
+
+/* 1) Bottom nav / tab bar icons (Design #3) */
+html[dir] body #nav-row button svg.w84-ico{
+  width:22px!important;
+  height:22px!important;
+}
+html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+  width:46px!important;
+  height:46px!important;
+  border-width:2.5px!important;
+}
+html[dir] body #nav-row button[data-nav="quran"] svg.w84-ico{
+  width:23px!important;
+  height:23px!important;
+}
+@media(max-width:760px){
+  html[dir] body #nav-row button[data-nav="quran"]{
+    margin-top:-18px!important;
+    height:68px!important;
+  }
+  html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+    width:46px!important;
+    height:46px!important;
+  }
+  html[dir] body #nav-row button svg.w84-ico{
+    width:21px!important;
+    height:21px!important;
+  }
+}
+@media(min-width:761px){
+  html[dir] body #nav-row button[data-nav="quran"] .nav-ico{
+    width:32px!important;
+    height:32px!important;
+    border-width:2px!important;
+  }
+  html[dir] body #nav-row button[data-nav="quran"] svg.w84-ico{
+    width:18px!important;
+    height:18px!important;
+  }
+}
+
+/* 2) Topbar icons & stat chip icons */
+html[dir] body #topbar .stat-chip svg,
+html[dir] body .topbar .stat-chip svg{
+  width:11px!important;
+  height:11px!important;
+}
+html[dir] body #w49-burger,
+html[dir] body #w74-bell,
+html[dir] body .w69-bell{
+  font-size:16px!important;
+}
+html[dir] body #w74-bell svg,
+html[dir] body .w69-bell svg{
+  width:17px!important;
+  height:17px!important;
+}
+html[dir] body.w74-home #head-profile{
+  width:26px!important;
+  min-width:26px!important;
+  height:26px!important;
+  min-height:26px!important;
+}
+html[dir] body.w74-home #head-profile svg{
+  width:14px!important;
+  height:14px!important;
+}
+html[dir] body.w74-home .mini-brand{
+  width:32px!important;
+  height:32px!important;
+}
+html[dir] body.w74-home .mini-logo{
+  width:28px!important;
+  height:28px!important;
+}
+
+/* 3) Home mini achievement cards & progress ring */
+.w74-mini-icon{
+  font-size:16px!important;
+}
+.w74-ring{
+  width:48px!important;
+  height:48px!important;
+}
+.w74-ring-inner{
+  width:39px!important;
+  height:39px!important;
+  font-size:11px!important;
+}
+
+/* 4) Cards, buttons, sections & general UI SVG icons inside main */
+html[dir] body main .card svg:not(.w69-svg):not(.q-svg),
+html[dir] body main .home-section svg,
+html[dir] body main .academy-card svg,
+html[dir] body main button svg{
+  max-width:20px!important;
+  max-height:20px!important;
+}
+html[dir] body main .w74-hero-title svg{
+  width:18px!important;
+  height:18px!important;
+}
+
+/* 5) Floating assistant button */
+html[dir] body #assist-fab,
+html[dir] body.w74-home #assist-fab{
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  min-height:40px!important;
+  font-size:17px!important;
+}
+
+/* 6) Winding path lesson node circles slightly more compact */
+html[dir] body.w69-path .wp-node .wp-btn,
+html[dir] body.w72-lang .wp-node .wp-btn{
+  width:48px!important;
+  height:48px!important;
+  min-height:48px!important;
+  font-size:16px!important;
+}
+html[dir] body.w69-path .wp-node.current .wp-btn,
+html[dir] body.w72-lang .wp-node.current .wp-btn{
+  width:54px!important;
+  height:54px!important;
+  min-height:54px!important;
+  font-size:18px!important;
+}
+html[dir] body.w69-path .w69-lock{
+  font-size:12px!important;
+}
+html[dir] body.w72-lang .w72-deco{
+  font-size:13px!important;
+}
+</style>
+<script id="wameed-s85-status">(function(){if(window.__w85)return;window.__w85=1;window.WAMEED_CLOUD_STATUS='قيد التفعيل: الحسابات السحابية والمزامنة والمتصدرين الحقيقي وإشعارات Push لم تُفعَّل بعد على الخادم؛ تقدمك محفوظ على جهازك.';})();</script>
 </body>
 </html>
