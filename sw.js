@@ -4,7 +4,7 @@
    assets (python-worker.js, phrases.json, any .js/.json) are
    network-first so a fix is never masked by a stale cached copy;
    the cached copy is only an offline fallback. Page: network-first. */
-var CACHE = 'wameed-assets-v114-s83-review';
+var CACHE = 'wameed-assets-v115-s85';
 var SHELL = ['index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
 function isPackMedia(pathname){
   return pathname.indexOf('/assets/quran-pages/') !== -1
@@ -105,4 +105,22 @@ self.addEventListener('message', function(e){
       dir: 'rtl', lang: 'ar', data: {url: './#/home'}
     });
   }
+});
+
+/* WAMEED S85: Real Web Push Notifications Handler */
+self.addEventListener('push', function(e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : '' }; }
+  var title = data.title || 'وميض ✨';
+  var options = {
+    body: data.body || 'حان وقت درسك اليومي للحفاظ على سلسلتك!',
+    icon: data.icon || 'assets/icon-192.png',
+    badge: data.badge || 'assets/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    vibrate: [120, 60, 120],
+    tag: data.tag || 'wameed-push',
+    data: { url: data.url || './#/home' }
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
 });
