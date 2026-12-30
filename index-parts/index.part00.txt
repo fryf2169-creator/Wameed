@@ -7908,4 +7908,47 @@ function importWameedBackupFile(file){
     pendingWameedBackup = clean;
     openModal('<h2>' + T("استيراد النسخة الاحتياطية؟","Import this backup?") + '</h2>' +
       '<p class="muted">' + T(
-        "سيستبدل الاستيراد تقدمك وإعداداتك الحالية على هذا ال
+        "سيستبدل الاستيراد تقدمك وإعداداتك الحالية على هذا الجهاز بما في الملف. لا توجد مزامنة حساب، ولا يمكن التراجع إلا بنسخة احتياطية أخرى.",
+        "Importing replaces your current progress and settings on this device with the file. There is no account sync, and undo requires another backup.") + '</p>' +
+      '<div style="display:grid;gap:10px;margin-top:16px">' +
+      '<button class="btn block" id="backup-import-yes">' + T("نعم، استورد النسخة","Yes, import backup") + '</button>' +
+      '<button class="btn ghost block" onclick="closeModal()">' + T("إلغاء","Cancel") + '</button></div>');
+    $("#backup-import-yes").onclick = function(){
+      if(!pendingWameedBackup) return;
+      SAVE_FIELDS.forEach(function(field){
+        if(pendingWameedBackup[field] !== undefined) S[field] = pendingWameedBackup[field];
+      });
+      pendingWameedBackup = null;
+      saveState();
+      applyUiLang(S.uiLang || "ar", false);
+      updateStats();
+      closeModal();
+      go("settings");
+      toast(T("استُوردت النسخة الاحتياطية على هذا الجهاز","Backup imported on this device"));
+    };
+  };
+  reader.onerror = function(){
+    toast(T("تعذر قراءة ملف النسخة الاحتياطية","Could not read the backup file"));
+  };
+  reader.readAsText(file);
+}
+function wameedDiagnosticsText(){
+  var recognition = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var synthesis = "speechSynthesis" in window;
+  return [
+    "تشخيص وميض المحلي",
+    "الوقت: " + new Date().toISOString(),
+    "لغة الواجهة: " + (S.uiLang || "ar"),
+    "حجم الشاشة: " + window.innerWidth + "×" + window.innerHeight,
+    "الحفظ المحلي محجوب: " + (storageBlocked ? "نعم" : "لا"),
+    "تمييز صوتي في المتصفح: " + (recognition ? "متوفر" : "غير متوفر"),
+    "نطق صوتي في المتصفح: " + (synthesis ? "متوفر" : "غير متوفر"),
+    "آخر خطأ محلي: " + (WAMEED_LAST_ERROR || "لا يوجد خطأ مسجل في هذه الجلسة"),
+    "أخطاء مسجلة في الجلسة: " + WameedCore.errors.length,
+    "الاتصال: " + (navigator.onLine ? "متصل" : "دون اتصال") + " · تثبيت PWA متاح: " + (WameedCore.canInstall() ? "نعم" : "لا في هذه البيئة"),
+    "المتصفح: " + navigator.userAgent
+  ].join("\n");
+}
+function showWameedDiagnostics(){
+  var text = wameedDiagnosticsText();
+  openModal('<h2>' + T("
