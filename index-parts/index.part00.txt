@@ -3457,7 +3457,7 @@ function isUnlocked(kind, id, idx){
 function currentLessonIndex(kind, id){
   var placed = (typeof placementStartIdx === "function") ? placementStartIdx(kind,id) : -1;
   var from = placed > 0 ? placed : 0;
-  for(var i=from;i<TOTAL_LESSONS;i++){
+  for(var i=from;i<totalLessonsFor(kind);i++){
     if(!S.completed[lessonId(kind,id,i)] && isUnlocked(kind,id,i)) return i;
   }
   for(var j=0;j<from;j++){
@@ -3482,7 +3482,7 @@ function nextLesson(){
   if(S.lastLesson && S.lastLesson.kind && S.lastLesson.id){
     var lk=S.lastLesson.kind, lid=S.lastLesson.id, lidx=S.lastLesson.idx;
     var valid = lk==="lang" ? !!langById(lid) : !!trackById(lid);
-    if(valid && typeof lidx==="number" && lidx>=0 && lidx<TOTAL_LESSONS &&
+    if(valid && typeof lidx==="number" && lidx>=0 && lidx<totalLessonsFor(lk) &&
        !S.completed[lessonId(lk,lid,lidx)] && isUnlocked(lk,lid,lidx)){
       var lname = lk==="lang" ? langById(lid).name : trackById(lid).name;
       return {kind:lk,id:lid,idx:lidx,label:lname+" — الوحدة "+(unitIndex(lidx)+1)+"، الدرس "+((lidx%UNIT_SIZE)+1)+": "+lessonTitle(lk,lid,lidx)};
@@ -3878,14 +3878,14 @@ function pathState(kind, id){
   if(PATH.kind!==kind || PATH.id!==id){
     PATH = {kind:kind, id:id, unit:0, query:"", highlight:-1};
     /* open at the unit containing the next uncompleted lesson */
-    for(var i=0;i<TOTAL_LESSONS;i++){
+    for(var i=0;i<totalLessonsFor(kind);i++){
       if(!S.completed[lessonId(kind,id,i)]){ PATH.unit = unitIndex(i); break; }
     }
   }
   return PATH;
 }
 function levelProgressFor(kind, id, levelIdx){
-  var from=levelStart(levelIdx), to=levelEnd(levelIdx), done=0;
+  var from=levelStart(levelIdx,kind), to=levelEnd(levelIdx,kind), done=0;
   for(var i=from;i<to;i++) if(S.completed[lessonId(kind,id,i)]) done++;
   return {done:done,total:to-from,pct:to>from?Math.round(done/(to-from)*100):0};
 }
@@ -4000,7 +4000,7 @@ function lessonRowHTML(kind, id, idx){
 function curriculumHTML(kind, id){
   var st = pathState(kind, id);
   st.currentIdx = currentLessonIndex(kind,id);
-  var p = trackProgress(kind, id, TOTAL_LESSONS);
+  var p = trackProgress(kind, id, totalLessonsFor(kind));
   var levels = kind==="lang" ? LANG_LEVELS : CODE_LEVELS;
   var name = kind==="lang" ? langById(id).name : trackById(id).name;
   var nxt = nextLessonFor(kind,id);
@@ -4009,7 +4009,7 @@ function curriculumHTML(kind, id){
     isUnlocked(kind,id,S.lastLesson.idx);
   var continueIdx = lastHere ? S.lastLesson.idx : (nxt ? nxt.idx : -1);
   var continueLabel = continueIdx<0 ? "أنهيت دروس هذا المسار"
-    : (lastHere ? "متابعة آخر درس: " : "الدرس التالي: ")+"الدرس "+(continueIdx+1)+" — "+lessonTitle(kind,id,continueIdx);
+    : (lastHere ? "متابعة آخر درس: " : "الدرس التالي: ")+"الوحدة "+(unitIndex(continueIdx)+1)+"، الدرس "+((continueIdx%UNIT_SIZE)+1)+" — "+lessonTitle(kind,id,continueIdx);
   var html = '<div class="curr-head">'+(kind==="lang"?flagHTML(id,"flag-head"):"")+'<h2>منهج '+esc(name)+': دروس متدرجة</h2>'+
     '<p>مستويات '+levels.map(function(lv){return esc(lv.split(" · ")[0])}).join(" · ")+
     '، وكل درس 15 سؤالًا متنوعًا'+(kind==="lang"?" تشمل قصة قصيرة داخل الدرس واستماعًا ونطقًا":" تشمل سيناريو تطبيقيًا داخل الدرس وتطبيقات كود عملية")+
@@ -4034,7 +4034,7 @@ function curriculumHTML(kind, id){
 
   html += '<div class="level-progress-grid" role="group" aria-label="اختيار المستوى وتقدمه">'+levels.map(function(lv,i){
     var lp=levelProgressFor(kind,id,i);
-    var active = unitIndex(levelStart(i)) <= st.unit && st.unit <= unitIndex(levelEnd(i)-1) && !st.query;
+    var active = unitIndex(levelStart(i,kind)) <= st.unit && st.unit <= unitIndex(levelEnd(i,kind)-1) && !st.query;
     return '<button type="button" class="level-progress-card" data-level="'+i+'" aria-pressed="'+!!active+'" aria-label="اختر مستوى '+esc(lv)+'، تقدمك '+lp.pct+' بالمئة">'+
       '<span class="level-progress-head"><b>'+esc(lv)+'</b><span>'+lp.pct+'٪</span></span>'+
       '<span class="progress" aria-hidden="true"><i style="width:'+lp.pct+'%"></i></span>'+
@@ -4045,9 +4045,9 @@ function curriculumHTML(kind, id){
     var q = st.query.trim(), matches = [];
     if(/^\d+$/.test(q)){
       var exact=parseInt(q,10)-1;
-      if(exact>=0 && exact<TOTAL_LESSONS) matches.push(exact);
+      if(exact>=0 && exact<totalLessonsFor(kind)) matches.push(exact);
     }
-    for(var i=0;i<TOTAL_LESSONS && matches.length<60;i++){
+    for(var i=0;i<totalLessonsFor(kind) && matches.length<60;i++){
       if(matches.indexOf(i)<0 && lessonTitle(kind,id,i).indexOf(q) >= 0) matches.push(i);
     }
     html += '<div class="unit-bar"><h2>نتائج البحث عن «'+esc(q)+'»</h2>'+
@@ -4067,7 +4067,7 @@ function curriculumHTML(kind, id){
     (kind==="lang" ? ' · موضوعها: '+esc(unitTopic) : '')+'</h2>'+
     '<p class="small muted">تقدم الوحدة: '+up.pct+'٪'+(up.pct===100?' · مكافأة الوحدة مستحقة عند إكمالها أول مرة':'')+'</p></div>'+
     '<label class="small" style="font-weight:800">اختر وحدة <select id="unit-select" aria-label="اختر وحدة">'+
-    Array.apply(null,{length:UNIT_COUNT}).map(function(_,u){
+    Array.apply(null,{length:unitCountFor(kind)}).map(function(_,u){
       return '<option value="'+u+'"'+(u===st.unit?" selected":"")+'>الوحدة '+(u+1)+'</option>';
     }).join("")+'</select></label></div>';
 
@@ -4076,7 +4076,7 @@ function curriculumHTML(kind, id){
   html += '<div class="lesson-grid">'+rows.join("")+'</div>';
   html += '<div class="pager">'+
     '<button class="btn ghost" id="unit-prev" '+(st.unit===0?"disabled":"")+'>الوحدة السابقة</button>'+
-    '<button class="btn ghost" id="unit-next" '+(st.unit>=UNIT_COUNT-1?"disabled":"")+'>الوحدة التالية</button></div>';
+    '<button class="btn ghost" id="unit-next" '+(st.unit>=unitCountFor(kind)-1?"disabled":"")+'>الوحدة التالية</button></div>';
   return html;
 }
 function bindCurriculum(kind, id){
@@ -4093,7 +4093,7 @@ function bindCurriculum(kind, id){
   $$("[data-level]").forEach(function(b){
     b.onclick = function(){
       st.query = ""; st.highlight = -1;
-      st.unit = unitIndex(levelStart(parseInt(b.getAttribute("data-level"),10)));
+      st.unit = unitIndex(levelStart(parseInt(b.getAttribute("data-level"),10),kind));
       go(screen, id);
     };
   });
@@ -4103,7 +4103,7 @@ function bindCurriculum(kind, id){
     var raw = $("#jump-input").value.trim();
     var n = /^\d+$/.test(raw) ? parseInt(raw,10) : NaN;
     var err = $("#jump-error");
-    if(!(n>=1 && n<=TOTAL_LESSONS)){
+    if(!(n>=1 && n<=totalLessonsFor(kind))){
       if(err) err.textContent = T("اكتب رقم درس صحيحًا، مثل 12.",
         "Enter a valid lesson number, e.g. 12.");
       $("#jump-input").focus();
@@ -4127,7 +4127,7 @@ function bindCurriculum(kind, id){
   if(sel) sel.onchange = function(){ st.unit = parseInt(sel.value,10); st.highlight=-1; go(screen, id); };
   var prev = $("#unit-prev"), next = $("#unit-next");
   if(prev) prev.onclick = function(){ if(st.unit>0){ st.unit--; st.highlight=-1; go(screen, id); } };
-  if(next) next.onclick = function(){ if(st.unit<UNIT_COUNT-1){ st.unit++; st.highlight=-1; go(screen, id); } };
+  if(next) next.onclick = function(){ if(st.unit<unitCountFor(kind)-1){ st.unit++; st.highlight=-1; go(screen, id); } };
 }
 SCREENS["lang-path"] = function(id){
   var l = langById(id) || LANGS[0];
@@ -4180,7 +4180,7 @@ BIND.coding = function(){
 
 SCREENS["code-home"] = function(id){
   var t = trackById(id) || TRACKS[0];
-  var p = trackProgress("code", t.id, TOTAL_LESSONS);
+  var p = trackProgress("code", t.id, CODE_TOTAL_LESSONS);
   var actions=[
     {id:"lessons",icon:I.book,title:"الدروس",desc:"مسار "+t.name+" المتدرج بشرح عربي وأمثلة."},
     {id:"practice",icon:I.code,title:"التطبيقات العملية",desc:"اكتب وشغّل وعاين كود "+t.name+" في المحرر."},
@@ -4439,7 +4439,9 @@ function teachHTMLBase(kind, id, idx){
 /* ================= curriculum engine: 2500 lessons per track, 30,000 total =================
    Lessons are generated deterministically on open from graded content banks
    (vocabulary, phrases, grammar, code concepts) — never all rendered at once. */
-var TOTAL_LESSONS = 2500, UNIT_SIZE = 25, UNIT_COUNT = TOTAL_LESSONS / UNIT_SIZE;
+var TOTAL_LESSONS = 2500, CODE_TOTAL_LESSONS = 7500, UNIT_SIZE = 25, UNIT_COUNT = TOTAL_LESSONS / UNIT_SIZE;
+function totalLessonsFor(kind){ return kind==="code" ? CODE_TOTAL_LESSONS : TOTAL_LESSONS; }
+function unitCountFor(kind){ return totalLessonsFor(kind) / UNIT_SIZE; }
 var LANG_LEVELS = ["A1 · مبتدئ","A2 · أساسي","B1 · متوسط","B2 · فوق المتوسط","C1 · متقدم","C2 · إتقان"];
 var CODE_LEVELS = ["المرحلة 1 · الأساسيات","المرحلة 2 · البناء","المرحلة 3 · التطبيق","المرحلة 4 · التعمق","المرحلة 5 · الاحتراف","المرحلة 6 · المشاريع"];
 var LANG_SKILLS = ["مفردات جديدة","قواعد واستخدام","استماع ونطق","محادثة ومواقف","قراءة وكتابة","مراجعة وتثبيت"];
@@ -4461,7 +4463,9 @@ function pickSeeded(rng, arr, n){
   return out;
 }
 var LEVEL_BOUNDS=[0,425,850,1250,1675,2075,2500];
-function levelIndex(idx){ for(var i=5;i>0;i--){ if(idx>=LEVEL_BOUNDS[i]) return i; } return 0; }
+var CODE_LEVEL_BOUNDS=[0,900,1950,3300,4650,6075,7500];
+function levelBoundsFor(kind){ return kind==="code" ? CODE_LEVEL_BOUNDS : LEVEL_BOUNDS; }
+function levelIndex(idx,kind){ var b=levelBoundsFor(kind); for(var i=5;i>0;i--){ if(idx>=b[i]) return i; } return 0; }
 function unitIndex(idx){ return Math.floor(idx/UNIT_SIZE); }
 
 /* Vocabulary bank: [Arabic, en, fr, de, es, it, tr] — 20 graded topics × 10 words */
@@ -5038,7 +5042,7 @@ function lessonTitle(kind, id, idx){
   if(kind==="lang"){
     var l = langById(id);
     if(idx < l.units.length) return l.units[idx].title;
-    var phase = [""," (توسيع)"," (تعميق)"," (تحديات)"," (احتراف)"," (إتقان)"][levelIndex(idx)];
+    var phase = [""," (توسيع)"," (تعميق)"," (تحديات)"," (احتراف)"," (إتقان)"][levelIndex(idx,"lang")];
     var topic = langTopic(idx);
     var focus = topic.w[(idx*7 + Math.floor(idx/UNIT_SIZE)) % topic.w.length][0];
     return topic.t + " — " + LANG_SKILLS[idx % LANG_SKILLS.length] + phase + ": «" + focus + "» " + angle;
@@ -5046,13 +5050,13 @@ function lessonTitle(kind, id, idx){
   var t = trackById(id);
   if(idx < t.lessons.length) return t.lessons[idx].title;
   var cs = conceptsFor(id);
-  var stage = [""," · تطبيق موسّع"," · تعميق"," · تحديات"," · احتراف"," · إتقان"][levelIndex(idx)];
+  var stage = [""," · تطبيق موسّع"," · تعميق"," · تحديات"," · احتراف"," · إتقان"][levelIndex(idx,"code")];
   var concept = cs[idx % cs.length];
   var proj = (concept.proj && concept.proj.length) ? concept.proj[Math.floor(idx/cs.length) % concept.proj.length] : "";
-  return concept.t + stage + ": " + (proj || angle) + " — " + angle;
+  return concept.t + stage + ": " + (proj || angle) + " — " + angle + " · الوحدة " + (unitIndex(idx)+1);
 }
 function lessonMeta(kind, id, idx){
-  var lvl = levelIndex(idx);
+  var lvl = levelIndex(idx,kind);
   if(kind==="lang"){
     return {title:lessonTitle(kind,id,idx), level:LANG_LEVELS[lvl], unit:unitIndex(idx)+1,
       skill: idx < 3 ? langById(id).units[idx].skill : LANG_SKILLS[idx % LANG_SKILLS.length],
@@ -5072,7 +5076,7 @@ function langLessonData(lang, idx){
   var reviewTopic = VOCAB_TOPICS[Math.floor(rng()*VOCAB_TOPICS.length)];
   var rw = reviewTopic.w[Math.floor(rng()*reviewTopic.w.length)];
   words.push({word:rw[col], ar:rw[0], topic:reviewTopic.t, review:true});
-  var lvl = levelIndex(idx);
+  var lvl = levelIndex(idx,"lang");
   var phraseWindow = 6 + lvl*3; /* harder phrases unlock with level */
   var phraseIdx = Math.floor(rng()*Math.min(phraseWindow, PHRASES[lang.id].length));
   var phraseIdx2 = (phraseIdx + 1 + Math.floor(rng()*5)) % PHRASES[lang.id].length;
@@ -5184,7 +5188,7 @@ function codeLessonData(track, idx){
   var concept = cs[idx % cs.length];
   var v = codeValues(idx, rng);
   var lines = snippetLines(track.id, concept.id, v);
-  return {concept:concept, values:v, lines:lines, level:levelIndex(idx)};
+  return {concept:concept, values:v, lines:lines, level:levelIndex(idx,"code")};
 }
 var CODE_KEYWORDS = {
   python:["print","def","return","if","else","elif","for","while","in","range","class","True","False","len","append","sort","sum"],
@@ -5434,7 +5438,7 @@ function langExerciseData(lang, idx){
    or an applied scenario (programming). The story/scenario is shown in
    the lesson intro and again inside each of its five questions. */
 function lessonStoryFor(lang, idx){
-  var level = levelIndex(idx), inLevel = [];
+  var level = levelIndex(idx,"lang"), inLevel = [];
   for(var i = 0; i < STORIES_TOTAL; i++){
     var lv = Math.min(5, Math.floor(i * 6 / STORIES_TOTAL));
     if(lv === level) inLevel.push(i);
@@ -5911,7 +5915,7 @@ function startLesson(kind, id, idx, preview){
   }
   var title, exercises;
   var trackName = kind==="lang" ? langById(id).name : trackById(id).name;
-  title = trackName+" — الدرس "+(idx+1)+": "+lessonTitle(kind,id,idx);
+  title = trackName+" — الوحدة "+(unitIndex(idx)+1)+"، الدرس "+((idx%UNIT_SIZE)+1)+": "+lessonTitle(kind,id,idx);
   if(kind==="lang") exercises = langExercises(langById(id), idx);
   else exercises = codeExercises(trackById(id), idx);
   exercises = ensureFifteenExercises(kind, id, idx, exercises);
@@ -6403,7 +6407,7 @@ function checkAnswer(){
 
 function completedIndices(kind, id){
   var out = [];
-  for(var i=0;i<TOTAL_LESSONS;i++) if(S.completed[lessonId(kind,id,i)]) out.push(i);
+  for(var i=0;i<totalLessonsFor(kind);i++) if(S.completed[lessonId(kind,id,i)]) out.push(i);
   if(out.length > 12){
     var step = out.length/12, picked = [];
     for(var j=0;j<12;j++) picked.push(out[Math.floor(j*step)]);
@@ -6424,7 +6428,7 @@ SCREENS.tests = function(){
       '<button class="btn soft sm" data-placement-lang="'+l.id+'">اختبار تحديد المستوى</button></div></div>';
   }).join("");
   var codeCards = TRACKS.map(function(t){
-    var p = trackProgress("code", t.id, TOTAL_LESSONS);
+    var p = trackProgress("code", t.id, CODE_TOTAL_LESSONS);
     var unlocked = p.done >= 3;
     return '<div class="card"><div class="track-top"><span class="code-badge code-badge-logo">'+(CODE_LOGOS[t.id]?'<img class="code-logo-img" src="'+CODE_LOGOS[t.id]+'" alt="" width="36" height="36" loading="lazy">':esc(t.code))+'</span>'+
       '<div><h3 style="font-weight:900">اختبار وحدة <span class="ltr">'+t.name+'</span></h3>'+
@@ -7900,55 +7904,4 @@ function importWameedBackupFile(file){
   reader.onload = function(){
     var parsed = null;
     try{ parsed = JSON.parse(String(reader.result || "")); }catch(e){}
-    var clean = validateWameedBackup(parsed);
-    if(!clean){
-      toast(T("الملف ليس نسخة احتياطية صالحة من وميض","That file is not a valid WAMEED backup"));
-      return;
-    }
-    pendingWameedBackup = clean;
-    openModal('<h2>' + T("استيراد النسخة الاحتياطية؟","Import this backup?") + '</h2>' +
-      '<p class="muted">' + T(
-        "سيستبدل الاستيراد تقدمك وإعداداتك الحالية على هذا الجهاز بما في الملف. لا توجد مزامنة حساب، ولا يمكن التراجع إلا بنسخة احتياطية أخرى.",
-        "Importing replaces your current progress and settings on this device with the file. There is no account sync, and undo requires another backup.") + '</p>' +
-      '<div style="display:grid;gap:10px;margin-top:16px">' +
-      '<button class="btn block" id="backup-import-yes">' + T("نعم، استورد النسخة","Yes, import backup") + '</button>' +
-      '<button class="btn ghost block" onclick="closeModal()">' + T("إلغاء","Cancel") + '</button></div>');
-    $("#backup-import-yes").onclick = function(){
-      if(!pendingWameedBackup) return;
-      SAVE_FIELDS.forEach(function(field){
-        if(pendingWameedBackup[field] !== undefined) S[field] = pendingWameedBackup[field];
-      });
-      pendingWameedBackup = null;
-      saveState();
-      applyUiLang(S.uiLang || "ar", false);
-      updateStats();
-      closeModal();
-      go("settings");
-      toast(T("استُوردت النسخة الاحتياطية على هذا الجهاز","Backup imported on this device"));
-    };
-  };
-  reader.onerror = function(){
-    toast(T("تعذر قراءة ملف النسخة الاحتياطية","Could not read the backup file"));
-  };
-  reader.readAsText(file);
-}
-function wameedDiagnosticsText(){
-  var recognition = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-  var synthesis = "speechSynthesis" in window;
-  return [
-    "تشخيص وميض المحلي",
-    "الوقت: " + new Date().toISOString(),
-    "لغة الواجهة: " + (S.uiLang || "ar"),
-    "حجم الشاشة: " + window.innerWidth + "×" + window.innerHeight,
-    "الحفظ المحلي محجوب: " + (storageBlocked ? "نعم" : "لا"),
-    "تمييز صوتي في المتصفح: " + (recognition ? "متوفر" : "غير متوفر"),
-    "نطق صوتي في المتصفح: " + (synthesis ? "متوفر" : "غير متوفر"),
-    "آخر خطأ محلي: " + (WAMEED_LAST_ERROR || "لا يوجد خطأ مسجل في هذه الجلسة"),
-    "أخطاء مسجلة في الجلسة: " + WameedCore.errors.length,
-    "الاتصال: " + (navigator.onLine ? "متصل" : "دون اتصال") + " · تثبيت PWA متاح: " + (WameedCore.canInstall() ? "نعم" : "لا في هذه البيئة"),
-    "المتصفح: " + navigator.userAgent
-  ].join("\n");
-}
-function showWameedDiagnostics(){
-  var text = wameedDiagnosticsText();
-  openModal('<h2>' + T("
+    v
