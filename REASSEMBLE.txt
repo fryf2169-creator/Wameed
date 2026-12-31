@@ -1,4 +1,5 @@
-index.html is split into index-parts/index.part00.txt .. index.part07.txt (WAMEED S85).
-Reassemble: python3 assemble-index.py
-or: cat index-parts/index.part*.txt > index.html
+index.html is split into index-parts/index.part00.txt .. index.part07.txt (WAMEED S84, branch s84-code7500).
+Reassemble: cat index-parts/index.part*.txt > index.html
+S84 = S83 + 5,000 extra lessons per programming track (7,500 per track, 300 units x 25); foreign languages stay 2,500.
+Note: main branch carries S85 (newer, 30 Dec); this branch preserves the exact S84 build deployed to Cloudflare so it can be merged onto S85 without regressing it.
 Excluded from this repo: mushaf pages, images, flags, code logos, voice audio, icons (in the Cloudflare deploy package).
